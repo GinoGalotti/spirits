@@ -1,0 +1,790 @@
+/// The invader phase, adversary rules, and how much a land is worth to the spirits.
+namespace si
+
+// ── rule table: every adversary level and house rule is a number in here ──
+pub const R_TCHP: i32 = 0
+pub const R_FEARPER: i32 = 1
+pub const R_FEAREXTRA: i32 = 2
+pub const R_DAHANHP: i32 = 3
+pub const R_DAHANDMG: i32 = 4
+pub const R_BLIGHTAT: i32 = 5
+pub const R_POOL: i32 = 6
+pub const R_POOLPLUS: i32 = 7
+pub const R_EDMG: i32 = 8
+pub const R_TDMG: i32 = 9
+pub const R_CDMG: i32 = 10
+pub const R_RAVPLUS: i32 = 11
+pub const R_ENERGYPLUS: i32 = 12
+pub const R_PLAYSPLUS: i32 = 13
+pub const R_STARTENERGY: i32 = 14
+pub const R_MINORDRAW: i32 = 15
+pub const R_BUILDADJ: i32 = 16
+pub const R_IMMIGRATION: i32 = 17
+pub const R_RESOLVE: i32 = 18
+pub const R_HEAVYMINE: i32 = 19
+pub const R_MININGRUSH: i32 = 20
+pub const R_TRADEPORT: i32 = 21
+pub const R_COASTCHART: i32 = 22
+pub const R_RUNOFF: i32 = 23
+pub const R_EXPORTS: i32 = 24
+pub const R_FRONTIER: i32 = 25
+pub const R_LABOR: i32 = 26
+pub const R_TRIANGLE: i32 = 27
+pub const R_SLOWHEAL: i32 = 28
+pub const R_PERSIST: i32 = 29
+pub const R_HERDERS: i32 = 30
+pub const R_RURAL: i32 = 31
+pub const R_DURABLE: i32 = 32
+pub const R_WAVE: i32 = 33
+pub const R_FARHERDS: i32 = 34
+pub const R_HUNTERS: i32 = 35
+pub const R_WARY: i32 = 36
+pub const R_COMPETE: i32 = 37
+pub const R_ENTRENCH: i32 = 38
+pub const R_PROFIT: i32 = 39
+pub const R_MINING: i32 = 40
+pub const R_BOOM: i32 = 41
+pub const R_EMPIRE: i32 = 42
+pub const R_ESCALATE: i32 = 43
+pub const R_LOSS: i32 = 44
+pub const R_LOSSN: i32 = 45
+pub const R_HEATP: i32 = 46
+pub const R_HOMEP: i32 = 47
+pub const R_HOOKS: i32 = 48
+pub const R_MAXTURN: i32 = 58
+pub const R_EXTRAGROW: i32 = 59
+pub const R_BLIGHTCARD: i32 = 60
+pub const R_ACCEL: i32 = 61
+pub const R_SKILL: i32 = 62
+pub const R_AFTERB: i32 = 63
+
+// ── spirit traits: special rules as numbers, shared by printed and custom spirits ──
+pub const SP: i32 = 72
+pub const SP_GROWTH: i32 = 1
+pub const SP_NGROUPS: i32 = 2
+pub const SP_TRACKE: i32 = 3
+pub const SP_NE: i32 = 4
+pub const SP_TRACKP: i32 = 5
+pub const SP_NP: i32 = 6
+pub const SP_INNATE: i32 = 7
+pub const SP_NINNATE: i32 = 8
+pub const SP_HAND: i32 = 9
+pub const SP_NHAND: i32 = 10
+pub const SP_ENERGY: i32 = 11
+pub const SP_SPARE: i32 = 12
+pub const SP_TRAITS: i32 = 16
+pub const T_SACREDIN: i32 = 0
+pub const T_SSDEFEND: i32 = 1
+pub const T_QUICK: i32 = 2
+pub const T_DAHANRANGE: i32 = 3
+pub const T_WITHDAHAN: i32 = 4
+pub const T_WITHBEASTS: i32 = 5
+pub const T_SWORN: i32 = 6
+pub const T_CHOKE: i32 = 7
+pub const T_REGEN: i32 = 8
+pub const T_DREAM: i32 = 9
+pub const T_OCEAN: i32 = 10
+pub const T_DMGBONUS: i32 = 11
+pub const T_MUD: i32 = 13
+pub const T_WATCHERS: i32 = 14
+pub const T_TAILWIND: i32 = 15
+pub const T_FORBID: i32 = 16
+pub const T_BLAZE: i32 = 17
+pub const T_FIREPROOF: i32 = 18
+pub const T_ONLYIN: i32 = 19
+pub const T_COLLAPSE: i32 = 20
+pub const T_ENTHRALL: i32 = 21
+pub const T_BEDROCK: i32 = 22
+pub const T_BADBLIGHT: i32 = 23
+pub const T_PLAGUEDEATH: i32 = 24
+pub const T_MIST: i32 = 25
+pub const T_SWARM: i32 = 26
+pub const T_DISCORD: i32 = 27
+pub const T_DOWNPOUR: i32 = 28
+pub const T_RELENTLESS: i32 = 29
+pub const T_COMMUNITY: i32 = 30
+pub const T_INCARNA: i32 = 31
+pub const T_LIMIT: i32 = 35
+pub const T_COOL: i32 = 36
+pub const T_HOSTILE: i32 = 37
+pub const T_PEAKS: i32 = 40
+pub const T_PREDATOR: i32 = 41
+pub const T_PDEFEND: i32 = 42
+pub const T_HALFENERGY: i32 = 43
+pub const T_DRIFT: i32 = 44
+pub const T_NOPOWERDMG: i32 = 45
+pub const T_REACH: i32 = 46
+
+// ── AI weights ──
+pub const W_E: i32 = 0
+pub const W_T: i32 = 1
+pub const W_C: i32 = 2
+pub const W_D: i32 = 3
+pub const W_BLIGHT: i32 = 4
+pub const W_FEAR: i32 = 5
+pub const W_PRES: i32 = 6
+pub const W_SACRED: i32 = 7
+pub const W_ENERGY: i32 = 8
+pub const W_PLAYS: i32 = 9
+pub const W_ELEMENT: i32 = 10
+pub const W_CARD: i32 = 11
+pub const W_REACH: i32 = 12
+pub const W_NEXT: i32 = 13
+pub const W_HAND: i32 = 14
+pub const W_BUILD: i32 = 15
+pub const W_SLOW: i32 = 16
+pub const W_COST: i32 = 17
+pub const W_REVEAL: i32 = 18
+pub const W_INCOME: i32 = 19
+pub const W_TEMPO: i32 = 20
+pub const W_DRY: i32 = 21
+pub const W_LOST: i32 = 22
+pub const W_EDGE: i32 = 23
+pub const W_LATER: i32 = 24
+pub const W_DAHANHIT: i32 = 25
+pub const W_THREAT: i32 = 26
+pub const W_TOKEN: i32 = 27
+pub const W_HORIZON: i32 = 28
+pub const W_THINK: i32 = 29
+pub const W_FORESEE: i32 = 30
+
+pub const CARD_ESC: i32 = 256
+pub const CARD_SALT: i32 = 512
+
+@inline
+pub fn spirit_field(m: [i32], p: i32, f: i32) -> i32 { g(m, g(m, C_SPIRITS) + p * SP + f) }
+
+@inline
+pub fn spirit_trait(m: [i32], p: i32, t: i32) -> i32 { spirit_field(m, p, SP_TRAITS + t) }
+
+/// Badlands that exist only through a spirit's special rule, for the spirit that is acting.
+pub fn trait_badlands(m: [i32], s: i32, l: i32) -> i32 {
+    let p: i32 = g(m, s + G_ACTOR)
+    if p < 0 { return 0 }
+    let n: i32 = 0
+    if spirit_trait(m, p, T_BADBLIGHT) > 0 { n += g(m, la(s, l) + L_BLIGHT) }
+    if spirit_trait(m, p, T_HOSTILE) > 0 && sacred(m, s, l, p) { n += 1 }
+    n
+}
+
+pub fn card_hits(m: [i32], s: i32, card: i32, l: i32) -> bool {
+    if card == 0 { return false }
+    if card & CARD_SALT != 0 { return is_mining(m, s, l) }
+    card & 47 & land_bits(m, l) != 0
+}
+
+@inline
+priv fn is_mining(m: [i32], s: i32, l: i32) -> bool { invaders(m, la(s, l)) >= 3 }
+
+pub fn will_ravage(m: [i32], s: i32, l: i32) -> bool {
+    for k in 0..upto(3) { if card_hits(m, s, g(m, s + G_RAV + k), l) { return true } }
+    if rule(m, R_COMPETE) > 0 && g(m, la(s, l)) >= 3 && g(m, s + G_RAV) != 0 { return true }
+    rule(m, R_MINING) > 0 && is_mining(m, s, l) && will_build(m, s, l)
+}
+
+pub fn will_build(m: [i32], s: i32, l: i32) -> bool {
+    for k in 0..upto(3) {
+        let c: i32 = g(m, s + G_BLD + k)
+        if c & CARD_SALT != 0 && !is_mining(m, s, l) || c & CARD_SALT == 0 && card_hits(m, s, c, l) { return true }
+    }
+    false
+}
+
+/// Damage the invaders in a land would deal before defence.
+pub fn raw_damage(m: [i32], s: i32, l: i32) -> i32 {
+    let a: i32 = la(s, l)
+    let de: i32 = rule(m, R_EDMG)
+    let dt: i32 = hi(0, rule(m, R_TDMG) + g(m, s + G_DMGMOD))
+    let dc: i32 = hi(0, rule(m, R_CDMG) + g(m, s + G_DMGMOD))
+    let e: i32 = g(m, a)
+    let t: i32 = towns(m, a)
+    let c: i32 = cities(m, a)
+    let charm: i32 = 0
+    for p in 0..g(m, C_PLAYERS) { charm += spirit_trait(m, p, T_ENTHRALL) * g(m, a + L_P + p) }
+    e = hi(0, e - charm)
+    e = hi(0, e - g(m, a + L_SE))
+    t = hi(0, t - g(m, a + L_ST))
+    c = hi(0, c - g(m, a + L_SC))
+    let out: i32 = g(m, a + L_OUT)
+    let k: i32 = lo(out, c)
+    c -= k
+    out -= k
+    k = lo(out, t)
+    t -= k
+    out -= k
+    e = hi(0, e - out)
+    let n: i32 = e * de + t * dt + c * dc
+    if n > 0 { n += rule(m, R_RAVPLUS) }
+    if n > 0 && rule(m, R_FARHERDS) > 0 {
+        for j in 0..lt(m, l, LT_NADJ) {
+            if towns(m, la(s, lt(m, l, LT_ADJ + j))) > 0 { return n + rule(m, R_FARHERDS) }
+        }
+    }
+    n
+}
+
+/// Standing defence from special rules, plus defend tokens.
+pub fn defence(m: [i32], s: i32, l: i32) -> i32 {
+    let n: i32 = g(m, la(s, l) + L_DEFEND)
+    for p in 0..g(m, C_PLAYERS) {
+        let v: i32 = spirit_trait(m, p, T_SSDEFEND)
+        if v > 0 && sacred(m, s, l, p) { n += v }
+        n += spirit_trait(m, p, T_PDEFEND) * g(m, la(s, l) + L_P + p)
+    }
+    n
+}
+
+/// How good a land is for the spirits, in hundredths, looking one invader phase ahead.
+/// The whole AI rests on this: powers, pushes and targets are all chosen by its change.
+pub fn land_value(m: [i32], s: i32, l: i32) -> i32 {
+    if lt(m, l, LT_TERRAIN) == TR_OCEAN { return 0 }
+    let a: i32 = la(s, l)
+    let e: i32 = g(m, a)
+    let t: i32 = towns(m, a)
+    let c: i32 = cities(m, a)
+    let d: i32 = dahan(m, a)
+    let b: i32 = g(m, a + L_BLIGHT)
+    let inv: i32 = e + t + c
+    let wb: i32 = weight(m, W_BLIGHT)
+    if g(m, s + G_BLIGHTED) > 0 || g(m, s + G_POOL) <= g(m, C_PLAYERS) { wb = wb * 3 / 2 }
+    let v: i32 = d * weight(m, W_D) - e * weight(m, W_E) - t * weight(m, W_T) - c * weight(m, W_C) - b * weight(m, W_BLIGHT)
+    let wounds: i32 = g(m, a + 2) + 2 * (g(m, a + 3) + g(m, a + 4)) + g(m, a + 6) + 2 * (g(m, a + 7) + g(m, a + 8) + g(m, a + 9))
+    v += wounds * 8
+    let tokens: i32 = lo(2, g(m, a + L_BEASTS)) * 60 + lo(2, g(m, a + L_WILDS)) * 70 + lo(2, g(m, a + L_VITALITY)) * 90
+    tokens += lo(3, g(m, a + L_BADLANDS)) * (if inv > 0 { 55 } else { 25 })
+    tokens += lo(2, g(m, a + L_DISEASE)) * (if inv > 0 { 130 } else { 60 })
+    tokens += lo(inv, strife(m, a)) * 70
+    v += tokens * weight(m, W_TOKEN) / 100
+    let own: i32 = 0
+    for p in 0..g(m, C_PLAYERS) {
+        let n: i32 = g(m, a + L_P + p)
+        if n > 0 {
+            own += 1
+            v += weight(m, W_PRES) + lo(3, n - 1) * weight(m, W_PRES) / 4
+            if sacred(m, s, l, p) { v += weight(m, W_SACRED) }
+        }
+    }
+    if inv == 0 { return v }
+    let now: bool = g(m, s + G_PHASE) == 0
+    let hits: i32 = raw_damage(m, s, l)
+    let thr: i32 = rule(m, R_BLIGHTAT)
+    let pct: i32 = if now { 100 } else { weight(m, W_LATER) }
+    if will_ravage(m, s, l) && (!now || g(m, a + L_SKIPR) == 0 && g(m, a + L_SKIPANY) == 0) {
+        let k: i32 = if now { hi(0, hits - defence(m, s, l)) } else { hits }
+        let loss: i32 = 0
+        if k >= thr {
+            loss += wb
+            if b > 0 && g(m, a + L_GATE) == 0 { loss += wb * 3 / 4 }
+            if rule(m, R_HEAVYMINE) > 0 && k >= rule(m, R_HEAVYMINE) { loss += wb * 3 / 4 }
+            loss += own * weight(m, W_PRES)
+            if g(m, a + L_VITALITY) > 0 && b == 0 { loss = loss / 3 }
+        }
+        loss += lo(k, 12) * weight(m, W_EDGE)
+        let dead: i32 = if g(m, a + L_SAFED) > 0 && now { 0 } else { lo(d, k / dahan_hp(m, a)) }
+        loss += dead * weight(m, W_D)
+        loss -= lo((d - dead) * rule(m, R_DAHANDMG), e + 2 * t + 3 * c) * weight(m, W_DAHANHIT)
+        if now && k > 0 { loss -= g(m, a + L_RETAL) * 50 }
+        v -= loss * pct / 100
+    } else if hits >= thr {
+        // Not this turn, but it will be: the build card's lands ravage next.
+        let soon: i32 = if will_build(m, s, l) { weight(m, W_NEXT) } else { weight(m, W_THREAT) }
+        v -= wb * soon / 100
+    }
+    if will_build(m, s, l) && (!now || g(m, a + L_SKIPB) == 0) && g(m, a + L_DISEASE) == 0 {
+        let gain: i32 = if t > c { weight(m, W_C) } else { weight(m, W_T) }
+        v -= gain * weight(m, W_BUILD) / 100 * pct / 100
+    }
+    v
+}
+
+/// Total value of a state. Wins and losses dominate everything else.
+pub fn value(m: [i32], s: i32) -> i32 {
+    let r: i32 = g(m, s + G_RESULT)
+    if r == 1 { return 5000000 }
+    if r == 2 { return -5000000 }
+    let v: i32 = g(m, s + G_BONUS) + g(m, s + G_FEARALL) * weight(m, W_FEAR)
+    for l in 0..g(m, C_LANDS) { v += land_value(m, s, l) }
+    for p in 0..g(m, C_PLAYERS) {
+        v += g(m, pa(s, p) + P_ENERGY) * weight(m, W_ENERGY)
+        v -= g(m, pa(s, p) + P_LOST) * weight(m, W_LOST)
+    }
+    let gone: i32 = done_check(m, s)
+    if gone > 0 { return 5000000 }
+    v
+}
+
+/// The victory condition for the current terror level, or 0.
+pub fn done_check(m: [i32], s: i32) -> i32 {
+    let e: i32 = 0
+    let t: i32 = 0
+    let c: i32 = 0
+    for l in 0..g(m, C_LANDS) {
+        let a: i32 = la(s, l)
+        e += g(m, a)
+        t += towns(m, a)
+        c += cities(m, a)
+    }
+    let level: i32 = g(m, s + G_TERROR)
+    if c > 0 { return 0 }
+    if level >= 3 { return 3 }
+    if t > 0 { return 0 }
+    if level == 2 { return 2 }
+    if e == 0 { 1 } else { 0 }
+}
+
+pub fn check_win(mut m: [i32], s: i32) {
+    let k: i32 = done_check(m, s)
+    if k > 0 { finish(mut m, s, 1, k) }
+}
+
+/// Adversary loss conditions, checked after anything that could trip them.
+pub fn check_loss(mut m: [i32], s: i32) {
+    let kind: i32 = rule(m, R_LOSS)
+    if kind == 0 { return }
+    let n: i32 = rule(m, R_LOSSN)
+    let players: i32 = g(m, C_PLAYERS)
+    let total: i32 = 0
+    for l in 0..g(m, C_LANDS) {
+        let a: i32 = la(s, l)
+        if kind == 1 && towns(m, a) + cities(m, a) >= n { finish(mut m, s, 2, 11) }
+        if kind == 2 { total += towns(m, a) }
+        if kind == 3 && lt(m, l, LT_COASTAL) > 0 && cities(m, a) > 0 { total += 1 }
+        if kind == 5 { total += g(m, a + L_BEASTS) }
+        if kind == 6 && g(m, s + G_PHASE) == 0 && g(m, s + G_ACTOR) == -2 && invaders(m, a) + g(m, a + L_BLIGHT) >= n { finish(mut m, s, 2, 16) }
+    }
+    if kind == 2 && total > n * players { finish(mut m, s, 2, 12) }
+    if kind == 3 && total > n * players { finish(mut m, s, 2, 13) }
+    if kind == 4 && g(m, s + G_COUNT) > n * players { finish(mut m, s, 2, 14) }
+    if kind == 5 && g(m, s + G_COUNT) > total { finish(mut m, s, 2, 15) }
+}
+
+/// Uses up a skip. 99 means every action of that kind this turn.
+priv fn skipped(mut m: [i32], at: i32) -> bool {
+    let n: i32 = g(m, at)
+    if n <= 0 { return false }
+    if n < 90 { inc(mut m, at, -1) }
+    true
+}
+
+/// "Choke the Land with Green": give up a presence at a sacred site to stop an action.
+priv fn choke(mut m: [i32], s: i32, l: i32, severe: bool) -> bool {
+    for p in 0..g(m, C_PLAYERS) {
+        if spirit_trait(m, p, T_CHOKE) > 0 && sacred(m, s, l, p) && severe && presence_total(m, s, p) >= 4 {
+            lose_presence(mut m, s, l, p)
+            return true
+        }
+    }
+    false
+}
+
+pub fn presence_total(m: [i32], s: i32, p: i32) -> i32 {
+    let n: i32 = 0
+    for l in 0..g(m, C_LANDS) { n += g(m, la(s, l) + L_P + p) }
+    n
+}
+
+pub fn upgrade_one(mut m: [i32], s: i32, l: i32) {
+    let a: i32 = la(s, l)
+    if take_invader(mut m, a, 0) { inc(mut m, a + L_T, 1) } else if take_invader(mut m, a, 1) { inc(mut m, a + L_C, 1) }
+}
+
+/// One ravage action in one land.
+pub fn ravage(mut m: [i32], s: i32, l: i32) {
+    let a: i32 = la(s, l)
+    if g(m, s + G_RESULT) != 0 || invaders(m, a) == 0 { return }
+    if skipped(mut m, a + L_SKIPR) || skipped(mut m, a + L_SKIPANY) { return }
+    put(mut m, a + L_BADUSED, 0)
+    let raw: i32 = raw_damage(m, s, l)
+    let k: i32 = hi(0, raw - defence(m, s, l))
+    let thr: i32 = rule(m, R_BLIGHTAT)
+    if k >= thr && choke(mut m, s, l, true) { return }
+    note(mut m, s, 5, l, k, raw)
+    // Strifed invaders sit this one out and lose the strife.
+    inc(mut m, a + L_SE, 0 - lo(g(m, a + L_SE), g(m, a)))
+    inc(mut m, a + L_ST, 0 - lo(g(m, a + L_ST), towns(m, a)))
+    inc(mut m, a + L_SC, 0 - lo(g(m, a + L_SC), cities(m, a)))
+    let died: i32 = 0
+    if k > 0 {
+        if k >= thr {
+            let left: i32 = g(m, s + G_POOL)
+            let cascade: bool = g(m, a + L_BLIGHT) > 0
+            if cascade && rule(m, R_MINING) > 0 {
+                inc(mut m, a + L_GATE, 1)
+                add_blight(mut m, s, l, false, 0)
+                inc(mut m, a + L_GATE, -1)
+                upgrade_one(mut m, s, l)
+            } else { add_blight(mut m, s, l, false, 0) }
+            inc(mut m, s + G_RAVBLIGHT, 1)
+            if rule(m, R_HEAVYMINE) > 0 && k >= rule(m, R_HEAVYMINE) && g(m, s + G_RESULT) == 0 {
+                inc(mut m, a + L_BLIGHT, 1)
+                inc(mut m, s + G_BLIGHTS, 1)
+                take_pool(mut m, s)
+            }
+            if rule(m, R_RUNOFF) > 0 && lt(m, l, LT_COASTAL) > 0 && g(m, s + G_RESULT) == 0 { take_pool(mut m, s) }
+            if rule(m, R_LOSS) == 4 && k >= 8 { inc(mut m, s + G_COUNT, hi(1, left - g(m, s + G_POOL))) }
+            if rule(m, R_MININGRUSH) > 0 { town_nearby(mut m, s, l) }
+        }
+        died = hurt_dahan(mut m, s, l, k + g(m, a + L_BADLANDS))
+        put(mut m, a + L_BADUSED, 0)
+        if g(m, a + L_RETAL) > 0 { hurt(mut m, s, l, g(m, a + L_RETAL), M_INV) }
+    }
+    if died > 0 {
+        for p in 0..g(m, C_PLAYERS) {
+            if spirit_trait(m, p, T_SWORN) > 0 { sworn_loss(mut m, s, l, p, died) }
+        }
+    }
+    let back: i32 = dahan(m, a) * rule(m, R_DAHANDMG)
+    if back > 0 {
+        let actor: i32 = g(m, s + G_ACTOR)
+        put(mut m, s + G_ACTOR, -1)
+        hurt(mut m, s, l, back, M_INV)
+        put(mut m, s + G_ACTOR, actor)
+    }
+    put(mut m, a + L_BADUSED, 0)
+}
+
+priv fn town_nearby(mut m: [i32], s: i32, l: i32) {
+    let best: i32 = -1
+    let score: i32 = -99999999
+    for j in 0..lt(m, l, LT_NADJ) {
+        let n: i32 = lt(m, l, LT_ADJ + j)
+        if lt(m, n, LT_TERRAIN) != TR_OCEAN && count(m, la(s, n), M_T | M_C) == 0 {
+            let v: i32 = cost_of(mut m, s, n, L_T)
+            if v > score {
+                score = v
+                best = n
+            }
+        }
+    }
+    if best >= 0 { drop_piece(mut m, s, best, 1, 1) }
+}
+
+priv fn sworn_loss(mut m: [i32], s: i32, l: i32, p: i32, n: i32) {
+    for _i in 0..n {
+        if g(m, la(s, l) + L_P + p) > 0 { lose_presence(mut m, s, l, p) } else {
+            for j in 0..lt(m, l, LT_NADJ) {
+                let k: i32 = lt(m, l, LT_ADJ + j)
+                if g(m, la(s, k) + L_P + p) > 0 {
+                    lose_presence(mut m, s, k, p)
+                    break
+                }
+            }
+        }
+    }
+}
+
+/// Value change if one piece were added at a field, without keeping it.
+priv fn cost_of(mut m: [i32], s: i32, l: i32, f: i32) -> i32 {
+    let before: i32 = land_value(m, s, l)
+    inc(mut m, la(s, l) + f, 1)
+    let after: i32 = land_value(m, s, l)
+    inc(mut m, la(s, l) + f, -1)
+    after - before
+}
+
+/// Adds invaders (kind 0/1/2) and logs it.
+pub fn drop_piece(mut m: [i32], s: i32, l: i32, kind: i32, n: i32) {
+    let f: i32 = if kind == 0 { L_E } else if kind == 1 { L_T } else { L_C }
+    inc(mut m, la(s, l) + f, n)
+    note(mut m, s, 16, l, kind, n)
+}
+
+/// One build action in one land. `forced` builds even without invaders present.
+pub fn build(mut m: [i32], s: i32, l: i32, forced: bool) {
+    let a: i32 = la(s, l)
+    if g(m, s + G_RESULT) != 0 { return }
+    if !forced && invaders(m, a) == 0 && !builds_empty(m, s, l) { return }
+    if rule(m, R_MINING) > 0 && is_mining(m, s, l) {
+        ravage(mut m, s, l)
+        return
+    }
+    if skipped(mut m, a + L_SKIPB) || skipped(mut m, a + L_SKIPANY) { return }
+    if g(m, a + L_DISEASE) > 0 {
+        inc(mut m, a + L_DISEASE, -1)
+        note(mut m, s, 7, l, 0, 0)
+        return
+    }
+    let t: i32 = towns(m, a)
+    let c: i32 = cities(m, a)
+    if choke(mut m, s, l, t + c >= 2) { return }
+    if trait_mud(m, s, l) {
+        drop_piece(mut m, s, l, 0, 1)
+    } else if t > c {
+        if rule(m, R_RURAL) > 0 && lt(m, l, LT_COASTAL) == 0 { drop_piece(mut m, s, l, 1, 2) } else {
+            drop_piece(mut m, s, l, 2, 1)
+            if rule(m, R_TRIANGLE) > 0 && lt(m, l, LT_COASTAL) > 0 { fewest_town_nearby(mut m, s, l) }
+        }
+    } else { drop_piece(mut m, s, l, 1, 1) }
+    if rule(m, R_LABOR) > 0 && g(m, a) >= 2 {
+        let k: i32 = g(m, a) - 1
+        put(mut m, a, 1)
+        drop_piece(mut m, s, l, 1, k)
+    }
+    check_loss(mut m, s)
+}
+
+priv fn trait_mud(m: [i32], s: i32, l: i32) -> bool {
+    for p in 0..g(m, C_PLAYERS) { if spirit_trait(m, p, T_MUD) > 0 && sacred(m, s, l, p) { return true } }
+    false
+}
+
+priv fn fewest_town_nearby(mut m: [i32], s: i32, l: i32) {
+    let best: i32 = -1
+    let least: i32 = 999
+    for j in 0..lt(m, l, LT_NADJ) {
+        let n: i32 = lt(m, l, LT_ADJ + j)
+        if lt(m, n, LT_TERRAIN) != TR_OCEAN && towns(m, la(s, n)) < least {
+            least = towns(m, la(s, n))
+            best = n
+        }
+    }
+    if best >= 0 { drop_piece(mut m, s, best, 1, 1) }
+}
+
+/// Adversary rules that let build cards reach lands with no invaders.
+priv fn builds_empty(m: [i32], s: i32, l: i32) -> bool {
+    let near: i32 = 0
+    let city: bool = false
+    for j in 0..lt(m, l, LT_NADJ) {
+        let b: i32 = la(s, lt(m, l, LT_ADJ + j))
+        near += towns(m, b) + cities(m, b)
+        if cities(m, b) > 0 { city = true }
+    }
+    if rule(m, R_BUILDADJ) > 0 && near >= rule(m, R_BUILDADJ) { return true }
+    rule(m, R_COASTCHART) > 0 && lt(m, l, LT_COASTAL) > 0 && city
+}
+
+pub fn build_card(mut m: [i32], s: i32, card: i32) {
+    if card == 0 { return }
+    for l in 0..g(m, C_LANDS) {
+        let salt: bool = card & CARD_SALT != 0
+        if salt && !is_mining(m, s, l) || !salt && card_hits(m, s, card, l) {
+            if lt(m, l, LT_TERRAIN) != TR_OCEAN { build(mut m, s, l, false) }
+        }
+    }
+}
+
+/// Explorers come from the ocean or from a town/city in or next to the land.
+priv fn has_source(m: [i32], s: i32, l: i32) -> bool {
+    let a: i32 = la(s, l)
+    if count(m, a, M_T | M_C) > 0 { return true }
+    if g(m, a + L_ISO) > 0 { return false }
+    if lt(m, l, LT_COASTAL) > 0 { return true }
+    for j in 0..lt(m, l, LT_NADJ) {
+        let b: i32 = la(s, lt(m, l, LT_ADJ + j))
+        if g(m, b + L_ISO) == 0 && count(m, b, M_T | M_C) > 0 { return true }
+    }
+    false
+}
+
+pub fn explore_card(mut m: [i32], s: i32, card: i32, setup: bool) {
+    let ports: i32 = 0
+    // Sources are read before any explorer lands, which matters only for towns placed by ports.
+    let mark: i32 = 0
+    for l in 0..g(m, C_LANDS) {
+        let salt: bool = card & CARD_SALT != 0
+        if lt(m, l, LT_TERRAIN) != TR_OCEAN && (salt && !is_mining(m, s, l) || !salt && card_hits(m, s, card, l)) && has_source(m, s, l) {
+            put(mut m, la(s, l) + L_FIRST, 7)
+            mark += 1
+        }
+    }
+    if mark == 0 { return }
+    let empire: i32 = 0
+    for l in 0..g(m, C_LANDS) {
+        let a: i32 = la(s, l)
+        if g(m, a + L_FIRST) != 7 { continue }
+        put(mut m, a + L_FIRST, 0)
+        if skipped(mut m, a + L_SKIPX) || skipped(mut m, a + L_SKIPANY) { continue }
+        if g(m, a + L_WILDS) > 0 {
+            inc(mut m, a + L_WILDS, -1)
+            note(mut m, s, 8, l, 0, 0)
+            continue
+        }
+        let empty: bool = count(m, a, M_T | M_C) == 0
+        if rule(m, R_TRADEPORT) > 0 && !setup && lt(m, l, LT_COASTAL) > 0 && (card & TR_COAST == 0 || ports < 2 * g(m, C_PLAYERS)) {
+            ports += 1
+            drop_piece(mut m, s, l, 1, 1)
+        } else { drop_piece(mut m, s, l, 0, 1) }
+        if rule(m, R_FRONTIER) > 0 && !setup && empty { drop_piece(mut m, s, l, 0, 1) }
+        if rule(m, R_EMPIRE) > 0 && empire < 2 * g(m, C_PLAYERS) && board_count(m, s, lt(m, l, LT_BOARD), M_BLIGHT) <= 3 {
+            empire += 1
+            drop_piece(mut m, s, l, 0, 1)
+        }
+        if rule(m, R_ESCALATE) == 3 && card & CARD_ESC != 0 && dahan(m, a) > 0 && invaders(m, a) >= dahan(m, a) {
+            let gone: i32 = destroy_dahan(mut m, s, l, 1)
+            if gone > 0 { drop_piece(mut m, s, l, 1, 1) }
+        }
+    }
+    if rule(m, R_PERSIST) > 0 && !setup {
+        for b in 0..g(m, C_PLAYERS) { place(mut m, s, b, 0, 1, 127, M_E, 0) }
+    }
+}
+
+pub fn board_count(m: [i32], s: i32, board: i32, mask: i32) -> i32 {
+    let n: i32 = 0
+    for l in 0..g(m, C_LANDS) { if lt(m, l, LT_BOARD) == board { n += count(m, la(s, l), mask) } }
+    n
+}
+
+/// The spirits choose where an adversary piece goes: the least harmful legal land on the board.
+/// `none` lists pieces the land must not hold, `some` pieces it must.
+pub fn place(mut m: [i32], s: i32, board: i32, kind: i32, n: i32, bits: i32, none: i32, some: i32) -> bool {
+    let best: i32 = -1
+    let score: i32 = -99999999
+    let f: i32 = if kind == 0 { L_E } else if kind == 1 { L_T } else if kind == 2 { L_C } else { L_BLIGHT }
+    for l in 0..g(m, C_LANDS) {
+        let a: i32 = la(s, l)
+        if lt(m, l, LT_BOARD) == board && lt(m, l, LT_TERRAIN) != TR_OCEAN && land_bits(m, l) & bits != 0 && count(m, a, none) == 0 && (some == 0 || count(m, a, some) > 0) {
+            let v: i32 = cost_of(mut m, s, l, f)
+            if v > score {
+                score = v
+                best = l
+            }
+        }
+    }
+    if best < 0 { return false }
+    if kind == 3 { for _i in 0..n { add_blight(mut m, s, best, false, 0) } } else { drop_piece(mut m, s, best, kind, n) }
+    true
+}
+
+/// Escalation effects, triggered by stage II cards.
+pub fn escalate(mut m: [i32], s: i32, card: i32) {
+    let kind: i32 = rule(m, R_ESCALATE)
+    let boards: i32 = g(m, C_PLAYERS)
+    note(mut m, s, 9, kind, 0, 0)
+    match kind {
+        1 => {
+            for b in 0..boards {
+                if !place(mut m, s, b, 1, 1, card & 15, M_T | M_C, 0) { place(mut m, s, b, 3, 1, card & 15, 0, M_T | M_C) }
+            }
+        }
+        2 => {
+            for b in 0..boards {
+                let best: i32 = -1
+                let most: i32 = 0
+                for l in 0..g(m, C_LANDS) {
+                    let k: i32 = count(m, la(s, l), M_T | M_C)
+                    if lt(m, l, LT_BOARD) == b && k > most {
+                        most = k
+                        best = l
+                    }
+                }
+                if best >= 0 { build(mut m, s, best, true) }
+            }
+        }
+        4 => { for b in 0..boards { if board_count(m, s, b, M_T | M_C) > 0 { place(mut m, s, b, 1, 1, 127, M_T, 0) } } }
+        5 => {
+            for b in 0..boards { for _k in 0..upto(2) { place(mut m, s, b, 0, 1, 127, 0, M_BEASTS) } }
+        }
+        6 => {
+            let best: i32 = 0
+            let most: i32 = -1
+            for b in 0..boards {
+                let k: i32 = 0
+                for l in 0..g(m, C_LANDS) { if lt(m, l, LT_BOARD) == b && lt(m, l, LT_COASTAL) > 0 { k += count(m, la(s, l), M_T | M_C) } }
+                if k > most {
+                    most = k
+                    best = b
+                }
+            }
+            for _i in 0..boards { if !place(mut m, s, best, 1, 1, 127, M_T, 0) { place(mut m, s, best, 1, 1, 127, 0, 0) } }
+        }
+        7 => {
+            for b in 0..boards {
+                if board_count(m, s, b, M_BLIGHT) <= 4 { place(mut m, s, b, 1, 1, 127, M_T | M_BLIGHT, 0) }
+                if board_count(m, s, b, M_BLIGHT) <= 2 { place(mut m, s, b, 1, 1, 127, M_T | M_BLIGHT, 0) }
+            }
+        }
+        8 => {
+            let used: i32 = g(m, s + G_RAV) | g(m, s + G_BLD)
+            for b in 0..boards { for _k in 0..upto(2) { place(mut m, s, b, 0, 1, 15 & (15 ^ (used & 15)), 0, 0) } }
+        }
+        _ => {}
+    }
+    check_loss(mut m, s)
+}
+
+pub fn hook(mut m: [i32], s: i32, which: i32) {
+    let at: i32 = rule(m, R_HOOKS + which * 2)
+    let n: i32 = rule(m, R_HOOKS + which * 2 + 1)
+    if n > 0 {
+        let actor: i32 = g(m, s + G_ACTOR)
+        put(mut m, s + G_ACTOR, -1)
+        run_fx(mut m, s, 0, at, n, 1)
+        put(mut m, s + G_ACTOR, actor)
+        check_loss(mut m, s)
+    }
+}
+
+/// The ravage step, shared by the real game and by lookahead.
+pub fn ravage_step(mut m: [i32], s: i32) {
+    put(mut m, s + G_RAVBLIGHT, 0)
+    for l in 0..g(m, C_LANDS) {
+        if lt(m, l, LT_TERRAIN) != TR_OCEAN && ravages_now(m, s, l) { ravage(mut m, s, l) }
+        if g(m, s + G_RESULT) != 0 { return }
+    }
+    if rule(m, R_EXPORTS) > 0 {
+        for l in 0..g(m, C_LANDS) {
+            if lt(m, l, LT_COASTAL) == 0 && lt(m, l, LT_TERRAIN) != TR_OCEAN && ravages_now(m, s, l) {
+                let near: i32 = count(m, la(s, l), M_T | M_C)
+                for j in 0..lt(m, l, LT_NADJ) { near += count(m, la(s, lt(m, l, LT_ADJ + j)), M_T | M_C) }
+                if near > 0 { drop_piece(mut m, s, l, 1, 1) }
+            }
+        }
+    }
+    if rule(m, R_PROFIT) > 0 && g(m, s + G_TURN) >= 2 && g(m, s + G_RAVBLIGHT) == 0 {
+        for b in 0..g(m, C_PLAYERS) {
+            let best: i32 = -1
+            let most: i32 = 0
+            for l in 0..g(m, C_LANDS) {
+                if lt(m, l, LT_BOARD) == b && g(m, la(s, l)) > most {
+                    most = g(m, la(s, l))
+                    best = l
+                }
+            }
+            if best >= 0 {
+                drop_piece(mut m, s, best, 0, 1)
+                drop_piece(mut m, s, best, 1, 1)
+            }
+        }
+    }
+    hook(mut m, s, 1)
+}
+
+priv fn ravages_now(m: [i32], s: i32, l: i32) -> bool {
+    for k in 0..upto(3) { if card_hits(m, s, g(m, s + G_RAV + k), l) { return true } }
+    rule(m, R_COMPETE) > 0 && g(m, la(s, l)) >= 3 && g(m, s + G_RAV) != 0
+}
+
+pub fn build_step(mut m: [i32], s: i32) {
+    if g(m, s + G_SKIPBLD) == 0 {
+        for k in 0..upto(3) { build_card(mut m, s, g(m, s + G_BLD + k)) }
+    }
+    if g(m, s + G_RESULT) != 0 { return }
+    if rule(m, R_HERDERS) > 0 && g(m, s + G_BLD) != 0 {
+        for l in 0..g(m, C_LANDS) {
+            if lt(m, l, LT_TERRAIN) != TR_OCEAN && will_build(m, s, l) {
+                for j in 0..lt(m, l, LT_NADJ) {
+                    let n: i32 = lt(m, l, LT_ADJ + j)
+                    if !will_build(m, s, n) && towns(m, la(s, n)) > 0 {
+                        move_piece(mut m, s, n, l, M_T)
+                        break
+                    }
+                }
+            }
+        }
+    }
+    if rule(m, R_BOOM) > 0 && g(m, s + G_BLD) != 0 {
+        for b in 0..g(m, C_PLAYERS) {
+            let best: i32 = -1
+            for l in 0..g(m, C_LANDS) {
+                if lt(m, l, LT_BOARD) == b && g(m, la(s, l)) > 0 && (best < 0 || land_value(m, s, l) > land_value(m, s, best)) { best = l }
+            }
+            if best >= 0 {
+                if rule(m, R_BOOM) > 1 { build(mut m, s, best, true) }
+                if g(m, la(s, best)) > 0 { upgrade_one(mut m, s, best) }
+            }
+        }
+    }
+    hook(mut m, s, 2)
+}

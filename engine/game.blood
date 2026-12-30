@@ -1,0 +1,634 @@
+/// The turn loop, setup and the exported batch runner.
+namespace si
+
+/// Growth, income and the state of the hand, applied to `s`.
+priv fn grow(mut m: [i32], s: i32, p: i32, picks: i32, depth: i32) -> bool {
+    put(mut m, s + G_ACTOR, p)
+    put(mut m, s + G_TARGETP, p)
+    let q: i32 = pa(s, p)
+    let at: i32 = g(m, C_FX) + spirit_field(m, p, SP_GROWTH)
+    let seen: i32 = 0
+    for _group in 0..spirit_field(m, p, SP_NGROUPS) {
+        let n: i32 = g(m, at + 1)
+        for o in 0..n {
+            if (picks >> (seen + o)) & 1 == 1 {
+                let cost: i32 = g(m, at + 2 + o * 3 + 2)
+                if g(m, q + P_ENERGY) < cost { return false }
+                inc(mut m, q + P_ENERGY, 0 - cost)
+                run_fx(mut m, s, 0, g(m, at + 2 + o * 3), g(m, at + 2 + o * 3 + 1), depth)
+            }
+        }
+        seen += n
+        at += 2 + n * 3
+    }
+    let e: i32 = energy_income(m, s, p) + rule(m, R_ENERGYPLUS)
+    inc(mut m, q + P_ENERGY, e)
+    inc(mut m, q + P_PLAYS, rule(m, R_PLAYSPLUS))
+    track_effects(mut m, s, p, depth)
+    put(mut m, s + G_ACTOR, -1)
+    true
+}
+
+/// True when a bit set of growth options picks the right number from every group.
+priv fn legal_picks(m: [i32], p: i32, picks: i32) -> bool {
+    let at: i32 = g(m, C_FX) + spirit_field(m, p, SP_GROWTH)
+    let seen: i32 = 0
+    for _group in 0..spirit_field(m, p, SP_NGROUPS) {
+        let n: i32 = g(m, at + 1)
+        let k: i32 = 0
+        for o in 0..n { k += (picks >> (seen + o)) & 1 }
+        if k != g(m, at) { return false }
+        seen += n
+        at += 2 + n * 3
+    }
+    picks >> seen == 0
+}
+
+priv fn growth_options(m: [i32], p: i32) -> i32 {
+    let at: i32 = g(m, C_FX) + spirit_field(m, p, SP_GROWTH)
+    let n: i32 = 0
+    for _group in 0..spirit_field(m, p, SP_NGROUPS) {
+        n += g(m, at + 1)
+        at += 2 + g(m, at + 1) * 3
+    }
+    n
+}
+
+/// Moves the chosen cards from hand (or discard, when reclaiming) into play and pays for them.
+priv fn commit(mut m: [i32], s: i32, p: i32, chosen: i32) {
+    let w: i32 = g(m, C_WORK)
+    let q: i32 = pa(s, p)
+    for k in 0..g(m, w + 61) {
+        if (chosen >> k) & 1 == 1 {
+            let at: i32 = slot(m, p, g(m, w + k * 4))
+            let c: i32 = g(m, at)
+            put(mut m, at + 1, LOC_PLAY)
+            put(mut m, at + 2, 0)
+            inc(mut m, q + P_ENERGY, 0 - card(m, c, K_COST))
+            if g(m, q + P_USED) & 1048576 != 0 { inc(mut m, q + P_ENERGY, 1) }
+            for x in 0..upto(4) {
+                inc(mut m, q + P_EL + x, (card(m, c, K_LOW) >> (x * 4)) & 15)
+                inc(mut m, q + P_EL + 4 + x, (card(m, c, K_HIGH) >> (x * 4)) & 15)
+            }
+            if g(m, s + G_REAL) == 1 { inc(mut m, g(m, C_CSTATS) + c * CST + 1, 1) }
+            note(mut m, s, 3, p, c, 0)
+        }
+    }
+    put(mut m, q + P_USED, 0)
+    if spirit_trait(m, p, T_QUICK) > 0 { inc(mut m, q + P_FAST, g(m, q + P_EL + 3) / spirit_trait(m, p, T_QUICK)) }
+    if spirit_trait(m, p, T_DOWNPOUR) > 0 {
+        put(mut m, q + P_REPEAT, lo(5, g(m, q + P_EL + 4) / 2))
+        put(mut m, q + P_REPMAX, 99)
+    }
+}
+
+/// Values one growth choice (`picks` < 0 when growth is done) and leaves its best card set in the work area.
+priv fn think(mut m: [i32], s: i32, p: i32, picks: i32) -> i32 {
+    let trial: i32 = g(m, C_STATE) + g(m, C_SIZE)
+    let w: i32 = g(m, C_WORK)
+    fork_state(mut m, s, trial)
+    if picks >= 0 && !grow(mut m, trial, p, picks, 2) { return -99999999 }
+    let base: i32 = tracks_value(m, s, p)
+    let v: i32 = tracks_value(m, trial, p) - base
+    let quick: i32 = plan_cards(mut m, trial, p, 2)
+    let width: i32 = lo(8, weight(m, W_THINK))
+    if width == 0 { return v + quick + value(m, trial) - g(m, pa(trial, p) + P_ENERGY) * weight(m, W_ENERGY) }
+    let best: i32 = -99999999
+    let pick: i32 = g(m, w + 60)
+    let words: i32 = g(m, C_PLAYERS) * SLOTN * 3
+    for i in 0..width {
+        let set: i32 = g(m, w + 330 + i * 2)
+        if set < 0 { break }
+        for k in 0..words { put(mut m, w + 400 + k, g(m, g(m, C_SLOTS) + k)) }
+        fork_state(mut m, s, trial)
+        if picks >= 0 { let _ok: bool = grow(mut m, trial, p, picks, 2) }
+        let want: i32 = play_income(m, trial, p)
+        commit(mut m, trial, p, set)
+        put(mut m, trial + G_PHASE, 0)
+        power_phase(mut m, trial, 0, 2)
+        if g(m, trial + G_RESULT) == 0 {
+            roll_on(mut m, trial)
+            power_phase(mut m, trial, 1, 2)
+        }
+        let rest: i32 = g(m, w + 62)
+        for k in 0..g(m, w + 61) { if (set >> k) & 1 == 1 && g(m, w + k * 4 + 3) == 0 { rest -= 1 } }
+        let r: i32 = value(m, trial) + v + lo(rest, 6) * weight(m, W_HAND) - hi(0, want - rest) * weight(m, W_DRY)
+        for k in 0..words { put(mut m, g(m, C_SLOTS) + k, g(m, w + 400 + k)) }
+        if r > best {
+            best = r
+            pick = set
+        }
+    }
+    put(mut m, w + 60, pick)
+    best
+}
+
+priv fn spirit_phase(mut m: [i32], s: i32, p: i32) {
+    let best: i32 = -99999999
+    let pick: i32 = 0
+    if g(m, pa(s, p) + P_NOGROW) == 0 {
+        for picks in 1..(1 << growth_options(m, p)) {
+            if !legal_picks(m, p, picks) { continue }
+            let v: i32 = think(mut m, s, p, picks)
+            if v > best {
+                best = v
+                pick = picks
+            }
+        }
+    }
+    note(mut m, s, 2, p, pick, 0)
+    grow(mut m, s, p, pick, 1)
+    let _v: i32 = think(mut m, s, p, -1)
+    let w: i32 = g(m, C_WORK)
+    let chosen: i32 = g(m, w + 60)
+    // Reclaim-one left over after planning picks up the best card still in the discard.
+    let spare: i32 = g(m, pa(s, p) + P_RECLAIM)
+    for k in 0..g(m, w + 61) { if (chosen >> k) & 1 == 1 { spare -= g(m, w + k * 4 + 3) } }
+    commit(mut m, s, p, chosen)
+    if spare > 0 { reclaim_some(mut m, s, p, spare) }
+    put(mut m, pa(s, p) + P_RECLAIM, 0)
+    if spirit_trait(m, p, T_PREDATOR) > 0 { predator(mut m, s, p) }
+}
+
+/// What revealed presence tracks are worth beyond this turn.
+priv fn tracks_value(m: [i32], s: i32, p: i32) -> i32 {
+    let left: i32 = hi(1, weight(m, W_HORIZON) - g(m, s + G_TURN))
+    let e: i32 = lo(9, energy_income(m, s, p)) * weight(m, W_INCOME)
+    let c: i32 = lo(6, play_income(m, s, p)) * weight(m, W_TEMPO)
+    (e + c) * left / 4 + (g(m, pa(s, p) + P_REVE) + g(m, pa(s, p) + P_REVP)) * weight(m, W_REVEAL)
+}
+
+/// "Call Forth Predators": trade a spare presence for a beast where it can bite.
+priv fn predator(mut m: [i32], s: i32, p: i32) {
+    if presence_total(m, s, p) < 5 { return }
+    for l in 0..g(m, C_LANDS) {
+        let a: i32 = la(s, l)
+        if g(m, a + L_P + p) >= 2 && g(m, a + L_BEASTS) == 0 && g(m, s + G_TURN) % 2 == 0 {
+            inc(mut m, a + L_P + p, -1)
+            inc(mut m, a + L_BEASTS, 1)
+            return
+        }
+    }
+}
+
+/// Resolves every power of one speed for all spirits, best first.
+priv fn power_phase(mut m: [i32], s: i32, slow: i32, d: i32) {
+    put(mut m, s + G_PHASE, slow)
+    for p in 0..g(m, C_PLAYERS) {
+        let q: i32 = pa(s, p)
+        if slow == 0 || spirit_trait(m, p, T_DRIFT) > 0 { drift(mut m, s, p, spirit_trait(m, p, T_DRIFT)) }
+        if spirit_trait(m, p, T_INCARNA) == 2 && slow == 0 { move_step(mut m, s, p) }
+        for _round in 0..upto(24) {
+            if g(m, s + G_RESULT) != 0 { return }
+            let best: Pick = Pick { v: 15, l: -1, t: p }
+            let best_card: i32 = -1
+            let best_at: i32 = -1
+            let best_fast: bool = false
+            for k in 0..SLOTN {
+                let at: i32 = slot(m, p, k)
+                if g(m, at + 1) != LOC_PLAY || g(m, at + 2) != 0 { continue }
+                let c: i32 = g(m, at)
+                let sp: i32 = speed_of(m, s, p, c)
+                let hurry: bool = sp == 1 && slow == 0 && g(m, q + P_FAST) > 0
+                if sp != slow && !hurry { continue }
+                let r: Pick = best_use(mut m, s, p, c, d)
+                if r.v - (if hurry { 60 } else { 0 }) > best.v {
+                    best = r
+                    best_card = c
+                    best_at = at
+                    best_fast = hurry
+                }
+            }
+            let first: i32 = spirit_field(m, p, SP_INNATE)
+            for k in 0..spirit_field(m, p, SP_NINNATE) {
+                if (g(m, q + P_USED) >> k) & 1 == 1 { continue }
+                let c: i32 = first + k
+                let sp: i32 = speed_of(m, s, p, c)
+                let hurry: bool = sp == 1 && slow == 0 && g(m, q + P_FAST) > 0
+                if sp != slow && !hurry { continue }
+                let r: Pick = best_use(mut m, s, p, c, d)
+                if r.v - (if hurry { 60 } else { 0 }) > best.v {
+                    best = r
+                    best_card = c
+                    best_at = 0 - 1 - k
+                    best_fast = hurry
+                }
+            }
+            if best_card < 0 { break }
+            if best_at >= 0 { put(mut m, best_at + 2, 1) } else { put(mut m, q + P_USED, g(m, q + P_USED) | (1 << (0 - best_at - 1))) }
+            if best_fast { inc(mut m, q + P_FAST, -1) }
+            fire(mut m, s, p, best_card, best, d)
+            again(mut m, s, p, best_card, best_at >= 0, best.l, d)
+            snapshot(mut m, s, 7)
+        }
+    }
+}
+
+priv fn move_step(mut m: [i32], s: i32, p: i32) {
+    let i: i32 = pa(s, p) + P_INCARNA
+    let at: i32 = g(m, i)
+    let best: i32 = at
+    let score: i32 = -1
+    for l in 0..g(m, C_LANDS) {
+        if lt(m, l, LT_TERRAIN) != TR_OCEAN && (sacred(m, s, l, p) || at >= 0 && dist(m, at, l) <= 1) {
+            let a: i32 = la(s, l)
+            let v: i32 = g(m, a) + 3 * towns(m, a) + 5 * cities(m, a)
+            if v > score {
+                score = v
+                best = l
+            }
+        }
+    }
+    if best != at {
+        put(mut m, i, best)
+        note(mut m, s, 22, best, p, 0)
+    }
+}
+
+priv fn speed_of(m: [i32], s: i32, p: i32, c: i32) -> i32 {
+    if card(m, c, K_IFKIND) == 2 && has_elements(m, s, p, card(m, c, K_IFLOW), card(m, c, K_IFHIGH)) { return 0 }
+    card(m, c, K_SPEED)
+}
+
+priv fn fire(mut m: [i32], s: i32, p: i32, c: i32, r: Pick, d: i32) {
+    note(mut m, s, 4, p, c, if r.l >= 0 { r.l } else { 100 + r.t })
+    if g(m, s + G_REAL) == 1 {
+        inc(mut m, g(m, C_CSTATS) + c * CST + 5, lo(r.v, 3000))
+        inc(mut m, g(m, C_CSTATS) + c * CST + 2, 1)
+    }
+    use_power(mut m, s, p, c, r.l, r.t, d)
+}
+
+/// Repeats: printed "repeat this power", repeat gifts, and the spirits that pay to repeat.
+priv fn again(mut m: [i32], s: i32, p: i32, c: i32, is_card: bool, l: i32, d: i32) {
+    let left: i32 = g(m, s + G_REPEAT)
+    while left > 0 && g(m, s + G_RESULT) == 0 {
+        let r: Pick = best_use(mut m, s, p, c, d)
+        if r.v <= 15 { return }
+        fire(mut m, s, p, c, r, d)
+        left -= 1
+    }
+    if !is_card || card(m, c, K_TARGET) != 0 { return }
+    let q: i32 = pa(s, p)
+    let cost: i32 = card(m, c, K_COST)
+    if g(m, q + P_REPEAT) > 0 && cost <= g(m, q + P_REPMAX) && g(m, q + P_REPMAX) != 99 {
+        let r: Pick = best_use(mut m, s, p, c, d)
+        if r.v > 60 {
+            inc(mut m, q + P_REPEAT, -1)
+            fire(mut m, s, p, c, r, d)
+        }
+    }
+    while g(m, q + P_REPEAT) > 0 && g(m, q + P_REPMAX) == 99 && g(m, q + P_ENERGY) >= cost && g(m, s + G_RESULT) == 0 {
+        let r: Pick = best_use(mut m, s, p, c, d)
+        if r.v <= cost * weight(m, W_ENERGY) + 40 { return }
+        inc(mut m, q + P_REPEAT, -1)
+        inc(mut m, q + P_ENERGY, 0 - cost)
+        fire(mut m, s, p, c, r, d)
+    }
+    if spirit_trait(m, p, T_RELENTLESS) > 0 && l >= 0 {
+        let strong: bool = false
+        for x in 0..g(m, C_LANDS) { if g(m, la(s, x) + L_P + p) >= 3 && dist(m, x, l) <= card(m, c, K_RANGE) { strong = true } }
+        let more: i32 = 1
+        while strong && g(m, q + P_ENERGY) >= cost + more && g(m, s + G_RESULT) == 0 {
+            let t: i32 = g(m, C_STATE) + d * g(m, C_SIZE)
+            fork_state(mut m, s, t)
+            use_power(mut m, t, p, c, l, p, d + 1)
+            if value(m, t) - value(m, s) <= (cost + more) * weight(m, W_ENERGY) + 30 { return }
+            inc(mut m, q + P_ENERGY, 0 - cost - more)
+            fire(mut m, s, p, c, Pick { v: 0, l: l, t: p }, d)
+            more += 1
+        }
+    }
+}
+
+// ── blight card, fear cards, invader deck ──
+
+/// Flips the blight card. Lookahead assumes an average card with no effect.
+pub fn flip_blight(mut m: [i32], s: i32) {
+    let players: i32 = g(m, C_PLAYERS)
+    put(mut m, s + G_BLIGHTED, 1)
+    let d: i32 = g(m, C_DECKS)
+    if g(m, s + G_REAL) == 0 || g(m, C_NBLIGHT) == 0 || rule(m, R_BLIGHTCARD) == 0 {
+        inc(mut m, s + G_POOL, 4 * players)
+        note(mut m, s, 24, -1, 0, 0)
+        return
+    }
+    let id: i32 = g(m, d + 16 + 3 * 160 + g(m, d + 6) % hi(1, g(m, d + 7)))
+    inc(mut m, d + 6, 1)
+    let r: i32 = g(m, C_BLIGHTTAB) + id * 8
+    put(mut m, s + G_BCARD, id + 1)
+    inc(mut m, s + G_POOL, g(m, r + 1) * players)
+    if g(m, r) == 1 { put(mut m, s + G_BLIGHTED, 0) }
+    note(mut m, s, 24, id, 0, 0)
+    side_fx(mut m, s, g(m, r + 2), g(m, r + 3), true)
+    each_spirit_fx(mut m, s, g(m, r + 6), g(m, r + 7))
+}
+
+/// Runs an effect that belongs to no spirit. `must` forces harmful choices to be made anyway.
+priv fn side_fx(mut m: [i32], s: i32, at: i32, n: i32, must: bool) {
+    if n <= 0 { return }
+    let actor: i32 = g(m, s + G_ACTOR)
+    let target: i32 = g(m, s + G_TARGETP)
+    put(mut m, s + G_ACTOR, -1)
+    put(mut m, s + G_ALWAYS, if must { 1 } else { 0 })
+    for x in 0..g(m, C_LANDS) { put(mut m, la(s, x) + L_BADUSED, 0) }
+    run_fx(mut m, s, 0, at, n, 1)
+    put(mut m, s + G_ALWAYS, 0)
+    put(mut m, s + G_ACTOR, actor)
+    put(mut m, s + G_TARGETP, target)
+}
+
+priv fn each_spirit_fx(mut m: [i32], s: i32, at: i32, n: i32) {
+    for p in 0..g(m, C_PLAYERS) {
+        put(mut m, s + G_TARGETP, p)
+        side_fx(mut m, s, at, n, true)
+    }
+}
+
+priv fn fear_cards(mut m: [i32], s: i32) {
+    let d: i32 = g(m, C_DECKS)
+    while g(m, s + G_EARNED) > 0 && g(m, s + G_RESULT) == 0 {
+        inc(mut m, s + G_EARNED, -1)
+        inc(mut m, s + G_FEARCARDS, 1)
+        let count_so_far: i32 = g(m, s + G_FEARCARDS)
+        if rule(m, R_ENTRENCH) > 0 && (count_so_far == 4 || count_so_far == 8) {
+            let extra: i32 = if count_so_far == 4 { 1 << rnd(mut m, 4) } else { pair(rnd(mut m, 6)) }
+            for k in 0..upto(3) { if g(m, s + G_BLD + k) == 0 {
+                put(mut m, s + G_BLD + k, extra)
+                break
+            } }
+        }
+        if g(m, d + 5) == 0 { continue }
+        let id: i32 = g(m, d + 16 + 2 * 160 + g(m, d + 4) % g(m, d + 5))
+        inc(mut m, d + 4, 1)
+        let r: i32 = g(m, C_FEARTAB) + id * 8
+        let level: i32 = g(m, s + G_TERROR)
+        note(mut m, s, 19, id, level, 0)
+        side_fx(mut m, s, g(m, r + level * 2 - 1), g(m, r + level * 2), false)
+        check_win(mut m, s)
+    }
+}
+
+priv fn pair(k: i32) -> i32 {
+    match k {
+        0 => TR_J | TR_M,
+        1 => TR_J | TR_S,
+        2 => TR_J | TR_W,
+        3 => TR_M | TR_S,
+        4 => TR_M | TR_W,
+        _ => TR_S | TR_W,
+    }
+}
+
+/// Builds the invader deck from the order string the host compiled ("111-2222-33333" and friends).
+priv fn build_deck(mut m: [i32]) {
+    let d: i32 = g(m, C_DECKS)
+    let at: i32 = d + 16 + 4 * 160
+    let w: i32 = g(m, C_WORK)
+    for k in 0..upto(4) { put(mut m, w + k, (1 << k) | 1024) }
+    for k in 0..upto(4) { put(mut m, w + 10 + k, (1 << k) | CARD_ESC | 2048) }
+    put(mut m, w + 14, TR_COAST | 2048)
+    for k in 0..upto(6) { put(mut m, w + 20 + k, pair(k) | 3072) }
+    let twos: i32 = 5
+    for k in 0..g(m, C_NORDER) {
+        let o: i32 = g(m, g(m, C_ORDER) + k)
+        if o == 4 || o == 5 { twos = 4 }
+    }
+    shuffle(mut m, w, 4)
+    shuffle(mut m, w + 10, twos)
+    shuffle(mut m, w + 20, 6)
+    let a: i32 = 0
+    let b: i32 = 0
+    let c: i32 = 0
+    for k in 0..g(m, C_NORDER) {
+        let o: i32 = g(m, g(m, C_ORDER) + k)
+        let v: i32 = match o {
+            1 => g(m, w + a % 4),
+            2 => g(m, w + 10 + b % twos),
+            3 => g(m, w + 20 + c % 6),
+            4 => TR_COAST | 2048,
+            _ => CARD_SALT | 2048,
+        }
+        if o == 1 { a += 1 }
+        if o == 2 { b += 1 }
+        if o == 3 { c += 1 }
+        put(mut m, at + k, v)
+    }
+    put(mut m, d + 9, g(m, C_NORDER))
+}
+
+priv fn next_card(mut m: [i32], s: i32) -> i32 {
+    let d: i32 = g(m, C_DECKS)
+    let k: i32 = g(m, s + G_DPOS)
+    if k >= g(m, d + 9) { return 0 }
+    inc(mut m, s + G_DPOS, 1)
+    g(m, d + 16 + 4 * 160 + k)
+}
+
+priv fn invader_phase(mut m: [i32], s: i32) {
+    put(mut m, s + G_ACTOR, -2)
+    check_loss(mut m, s)
+    put(mut m, s + G_ACTOR, -1)
+    if g(m, s + G_RESULT) != 0 { return }
+    hook(mut m, s, 0)
+    if g(m, s + G_BCARD) > 0 {
+        let r: i32 = g(m, C_BLIGHTTAB) + (g(m, s + G_BCARD) - 1) * 8
+        each_spirit_fx(mut m, s, g(m, r + 4), g(m, r + 5))
+    }
+    let before: i32 = g(m, s + G_FEARCARDS)
+    fear_cards(mut m, s)
+    if g(m, s + G_RESULT) != 0 { return }
+    let quiet: bool = g(m, s + G_FEARCARDS) == before
+    if g(m, s + G_XTRA) != 0 {
+        note(mut m, s, 20, 4, g(m, s + G_XTRA), 0)
+        build_card(mut m, s, g(m, s + G_XTRA))
+        if rule(m, R_RESOLVE) > 0 && quiet { build_card(mut m, s, g(m, s + G_XTRA)) }
+    }
+    note(mut m, s, 20, 1, g(m, s + G_RAV), g(m, s + G_RAV + 1))
+    ravage_step(mut m, s)
+    snapshot(mut m, s, 2)
+    check_win(mut m, s)
+    if g(m, s + G_RESULT) != 0 { return }
+    note(mut m, s, 20, 2, g(m, s + G_BLD), g(m, s + G_BLD + 1))
+    build_step(mut m, s)
+    snapshot(mut m, s, 8)
+    if g(m, s + G_RESULT) != 0 { return }
+    let c: i32 = next_card(mut m, s)
+    if c == 0 {
+        finish(mut m, s, 2, 3)
+        return
+    }
+    note(mut m, s, 20, 3, c, 0)
+    if g(m, s + G_SKIPEXP) == 0 { explore_card(mut m, s, c, false) }
+    if c & CARD_ESC != 0 { escalate(mut m, s, c) }
+    hook(mut m, s, 3)
+    if c & CARD_ESC != 0 { hook(mut m, s, 4) }
+    if rule(m, R_WAVE) > 0 && g(m, s + G_DPOS) == rule(m, R_WAVE) + 1 {
+        for b in 0..g(m, C_PLAYERS) {
+            place(mut m, s, b, 2, 1, TR_COAST, M_C, 0)
+            for _k in 0..upto(3) { place(mut m, s, b, 1, 1, TR_INLAND, M_BLIGHT, 0) }
+        }
+    }
+    // Advance: ravage leaves (or slides to High Immigration), build moves up, explore moves up.
+    let slide: i32 = 0
+    if rule(m, R_IMMIGRATION) == 2 || rule(m, R_IMMIGRATION) == 1 && g(m, s + G_RAV) >> 10 < 2 { slide = g(m, s + G_RAV) }
+    put(mut m, s + G_XTRA, slide)
+    for k in 0..upto(3) {
+        put(mut m, s + G_RAV + k, g(m, s + G_BLD + k))
+        put(mut m, s + G_BLD + k, 0)
+    }
+    put(mut m, s + G_BLD, c)
+}
+
+priv fn time_passes(mut m: [i32], s: i32) {
+    for l in 0..g(m, C_LANDS) {
+        let a: i32 = la(s, l)
+        let keep: bool = g(m, s + G_NOHEAL) > 0 || g(m, a + L_NOHEAL) > 0 || trait_here(m, s, l, T_MIST) > 0
+        if trait_here(m, s, l, T_MIST) > 0 {
+            let hurt_now: i32 = g(m, a + 2) + g(m, a + 3) + g(m, a + 4) + g(m, a + 6) + g(m, a + 7) + g(m, a + 8) + g(m, a + 9)
+            if hurt_now > 0 { add_fear(mut m, s, 1) }
+        }
+        if !keep {
+            let t: i32 = towns(m, a)
+            let c: i32 = cities(m, a)
+            let d: i32 = dahan(m, a)
+            for k in 1..upto(16) { put(mut m, a + k, 0) }
+            put(mut m, a + L_T, t)
+            put(mut m, a + L_C, c)
+            put(mut m, a + L_D, d)
+        }
+        put(mut m, a + L_DEFEND, 0)
+        for k in L_SKIPR..L_QUAKE { put(mut m, a + k, 0) }
+        put(mut m, a + L_GATE, 0)
+        put(mut m, a + L_GUARD, 0)
+    }
+    for p in 0..g(m, C_PLAYERS) {
+        let q: i32 = pa(s, p)
+        for k in P_PLAYS..P_INCARNA { put(mut m, q + k, 0) }
+        put(mut m, q + P_MARK, 0)
+        put(mut m, q + P_USED, 0)
+        for k in 0..SLOTN {
+            if g(m, slot(m, p, k) + 1) == LOC_PLAY { put(mut m, slot(m, p, k) + 1, LOC_DISCARD) }
+            put(mut m, slot(m, p, k) + 2, 0)
+        }
+    }
+    put(mut m, s + G_NOHEAL, 0)
+    put(mut m, s + G_DMGMOD, 0)
+    put(mut m, s + G_SKIPEXP, 0)
+    put(mut m, s + G_SKIPBLD, 0)
+    put(mut m, s + G_SAFEDAHAN, 0)
+    put(mut m, s + G_BONUS, 0)
+}
+
+/// Sets the table for a new game from the compiled setup list.
+priv fn setup(mut m: [i32], s: i32) {
+    for i in 0..g(m, C_SIZE) { put(mut m, s + i, 0) }
+    put(mut m, s + G_REAL, 1)
+    put(mut m, s + G_ACTOR, -1)
+    put(mut m, s + G_TERROR, 1)
+    let players: i32 = g(m, C_PLAYERS)
+    put(mut m, s + G_POOL, rule(m, R_POOL) * players + rule(m, R_POOLPLUS))
+    for i in 0..players * SLOTN * 3 { put(mut m, g(m, C_SLOTS) + i, 0) }
+    for p in 0..players {
+        put(mut m, pa(s, p) + P_REVE, 1)
+        put(mut m, pa(s, p) + P_REVP, 1)
+        put(mut m, pa(s, p) + P_INCARNA, -1)
+        put(mut m, pa(s, p) + P_ENERGY, spirit_field(m, p, SP_ENERGY) + rule(m, R_STARTENERGY))
+        for k in 0..spirit_field(m, p, SP_NHAND) { give_card(mut m, p, g(m, g(m, C_FX) + spirit_field(m, p, SP_HAND) + k)) }
+    }
+    for k in 0..g(m, C_NSETUP) {
+        let r: i32 = g(m, C_SETUP) + k * 3
+        if g(m, r) < 0 { put(mut m, s + g(m, r + 1), g(m, r + 2)) } else { inc(mut m, la(s, g(m, r)) + g(m, r + 1), g(m, r + 2)) }
+    }
+    let d: i32 = g(m, C_DECKS)
+    let sizes: [i32; 4] = [g(m, C_NMINORS), g(m, C_NMAJORS), g(m, C_NFEAR), g(m, C_NBLIGHT)]
+    for w in 0..upto(4) {
+        let n: i32 = sizes[w.to_u64()]
+        put(mut m, d + w * 2, 0)
+        put(mut m, d + w * 2 + 1, n)
+        for k in 0..n {
+            let v: i32 = if w == 0 { g(m, g(m, C_MINORS) + k) } else if w == 1 { g(m, g(m, C_MAJORS) + k) } else { k }
+            put(mut m, d + 16 + w * 160 + k, v)
+        }
+        shuffle(mut m, d + 16 + w * 160, n)
+    }
+    build_deck(mut m)
+    let c: i32 = next_card(mut m, s)
+    note(mut m, s, 20, 3, c, 0)
+    explore_card(mut m, s, c, true)
+    put(mut m, s + G_BLD, c)
+    if rule(m, R_ACCEL) > 0 {
+        let gone: i32 = next_card(mut m, s)
+        for b in 0..players {
+            let best: i32 = -1
+            for l in 0..g(m, C_LANDS) {
+                if lt(m, l, LT_BOARD) == b && lt(m, l, LT_TERRAIN) != TR_OCEAN && card_hits(m, s, gone, l) && (best < 0 || invaders(m, la(s, l)) < invaders(m, la(s, best))) { best = l }
+            }
+            if best >= 0 { drop_piece(mut m, s, best, 1, 1) }
+        }
+    }
+}
+
+/// Plays one game to the end. Returns 1 for a win.
+priv fn play(mut m: [i32], s: i32) -> i32 {
+    setup(mut m, s)
+    snapshot(mut m, s, 0)
+    let last: i32 = rule(m, R_MAXTURN)
+    while g(m, s + G_RESULT) == 0 {
+        inc(mut m, s + G_TURN, 1)
+        if g(m, s + G_TURN) > last {
+            finish(mut m, s, 2, 5)
+            break
+        }
+        note(mut m, s, 1, g(m, s + G_TURN), 0, 0)
+        put(mut m, s + G_PHASE, 0)
+        for p in 0..g(m, C_PLAYERS) { spirit_phase(mut m, s, p) }
+        snapshot(mut m, s, 1)
+        power_phase(mut m, s, 0, 1)
+        snapshot(mut m, s, 5)
+        if g(m, s + G_RESULT) != 0 { break }
+        invader_phase(mut m, s)
+        snapshot(mut m, s, 3)
+        if g(m, s + G_RESULT) != 0 { break }
+        power_phase(mut m, s, 1, 1)
+        if g(m, s + G_RESULT) != 0 { break }
+        time_passes(mut m, s)
+        check_win(mut m, s)
+        snapshot(mut m, s, 4)
+    }
+    snapshot(mut m, s, 6)
+    if g(m, s + G_RESULT) == 1 { 1 } else { 0 }
+}
+
+/// Runs `games` games from `seed` and appends one 12-word row per game to the statistics area.
+@export("si_run")
+pub fn run(mut m: [i32], seed: i32, games: i32) -> i32 {
+    let s: i32 = g(m, C_STATE)
+    let wins: i32 = 0
+    for k in 0..games {
+        put(mut m, C_RNG, ((seed + k) % 1000003 + 1) * 1999 + 7)
+        for _w in 0..upto(8) { rnd(mut m, 7) }
+        // Card statistics count wins by looking at who held what at the end.
+        let won: i32 = play(mut m, s)
+        wins += won
+        let r: i32 = g(m, C_STATS) + k * 12
+        put(mut m, r, won)
+        put(mut m, r + 1, g(m, s + G_REASON))
+        put(mut m, r + 2, g(m, s + G_TURN))
+        put(mut m, r + 3, g(m, s + G_TERROR))
+        put(mut m, r + 4, g(m, s + G_FEARALL))
+        put(mut m, r + 5, g(m, s + G_BLIGHTS))
+        put(mut m, r + 6, g(m, s + G_KE) + g(m, s + G_KT) * 1000 + g(m, s + G_KC) * 1000000)
+        put(mut m, r + 7, g(m, s + G_KD))
+        put(mut m, r + 8, g(m, s + G_FDRAWN))
+        put(mut m, r + 9, g(m, s + G_BLIGHTED))
+        put(mut m, r + 10, g(m, s + G_POOL))
+        put(mut m, r + 11, seed + k)
+        for p in 0..g(m, C_PLAYERS) {
+            for i in 0..SLOTN { if g(m, slot(m, p, i) + 1) != 0 { inc(mut m, g(m, C_CSTATS) + g(m, slot(m, p, i)) * CST + 3, won) } }
+        }
+    }
+    wins
+}
+
+pub fn root() -> u8 { 0 }

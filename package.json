@@ -1,0 +1,13 @@
+{
+  "name": "island-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "engine": "sh tools/build_engine.sh",
+    "build": "node tools/bundle.mjs",
+    "sim": "node tools/sim.mjs",
+    "survey": "node tools/survey.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

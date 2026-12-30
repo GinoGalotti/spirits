@@ -1,0 +1,711 @@
+/// Spirits: presence placement, elements, power targeting, hand planning and card gain.
+namespace si
+
+pub const MAXDEPTH: i32 = 11
+pub const SLOTN: i32 = 64
+pub const LOC_HAND: i32 = 1
+pub const LOC_PLAY: i32 = 2
+pub const LOC_DISCARD: i32 = 3
+
+// ── card record ──
+pub const CS: i32 = 24
+pub const K_COST: i32 = 1
+pub const K_SPEED: i32 = 2
+pub const K_LOW: i32 = 3
+pub const K_HIGH: i32 = 4
+pub const K_TYPE: i32 = 5
+pub const K_TARGET: i32 = 6
+pub const K_SRC: i32 = 7
+pub const K_SRCBITS: i32 = 8
+pub const K_RANGE: i32 = 9
+pub const K_BITS: i32 = 10
+pub const K_ALL: i32 = 11
+pub const K_ANY: i32 = 12
+pub const K_NONE: i32 = 13
+pub const K_FX: i32 = 14
+pub const K_NFX: i32 = 15
+pub const K_IFKIND: i32 = 16
+pub const K_IFLOW: i32 = 17
+pub const K_IFHIGH: i32 = 18
+pub const K_MIN: i32 = 19
+
+// ── card statistics ──
+pub const CST: i32 = 6
+
+@inline
+pub fn card(m: [i32], c: i32, f: i32) -> i32 { g(m, g(m, C_CARDS) + c * CS + f) }
+
+@inline
+pub fn slot(m: [i32], p: i32, k: i32) -> i32 { g(m, C_SLOTS) + (p * SLOTN + k) * 3 }
+
+@derive(Copy)
+pub struct Pick {
+    pub v: i32
+    pub l: i32
+    pub t: i32
+}
+
+pub fn cards_in_play(m: [i32], p: i32) -> i32 {
+    let n: i32 = 0
+    for k in 0..SLOTN { if g(m, slot(m, p, k) + 1) == LOC_PLAY { n += 1 } }
+    n
+}
+
+// ── presence ──
+
+/// How far up a presence track is worth going: value of revealing the next space, with a peek past it.
+priv fn track_gain(m: [i32], s: i32, p: i32, energy: bool) -> i32 {
+    let at: i32 = spirit_field(m, p, if energy { SP_TRACKE } else { SP_TRACKP })
+    let n: i32 = spirit_field(m, p, if energy { SP_NE } else { SP_NP })
+    let shown: i32 = g(m, pa(s, p) + (if energy { P_REVE } else { P_REVP }))
+    if shown >= n { return -1 }
+    let base: i32 = g(m, C_FX)
+    let total: i32 = 0
+    let scale: i32 = 100
+    let now_e: i32 = energy_income(m, s, p)
+    let now_p: i32 = play_income(m, s, p)
+    for k in 0..upto(3) {
+        if shown + k >= n { break }
+        let r: i32 = base + at + (shown + k) * 6
+        let v: i32 = 10
+        let e: i32 = g(m, r)
+        let c: i32 = g(m, r + 1)
+        if e >= 100 {
+            v += (e - 100) * weight(m, W_ENERGY) * 3
+        } else if e > now_e {
+            v += (e - now_e) * weight(m, W_ENERGY) * 3
+            now_e = e
+        }
+        if c >= 100 {
+            v += (c - 100) * weight(m, W_PLAYS)
+        } else if c > now_p {
+            v += (c - now_p) * weight(m, W_PLAYS)
+            now_p = c
+        }
+        v += el_total(g(m, r + 2), g(m, r + 3)) * weight(m, W_ELEMENT)
+        if g(m, r + 5) > 0 { v += weight(m, W_ELEMENT) * 5 / 4 }
+        total += v * scale / 100
+        scale = scale * 55 / 100
+    }
+    // Early turns are worth more: income repeats every turn that is left.
+    let turns: i32 = hi(2, 9 - g(m, s + G_TURN))
+    total * turns / 7
+}
+
+priv fn el_total(low: i32, high: i32) -> i32 {
+    let n: i32 = 0
+    for k in 0..upto(4) { n += ((low >> (k * 4)) & 15) + ((high >> (k * 4)) & 15) }
+    n
+}
+
+pub fn energy_income(m: [i32], s: i32, p: i32) -> i32 {
+    let at: i32 = g(m, C_FX) + spirit_field(m, p, SP_TRACKE)
+    let bt: i32 = g(m, C_FX) + spirit_field(m, p, SP_TRACKP)
+    let best: i32 = 0
+    let plus: i32 = 0
+    for k in 0..g(m, pa(s, p) + P_REVE) { if g(m, at + k * 6) >= 100 { plus += g(m, at + k * 6) - 100 } else { best = hi(best, g(m, at + k * 6)) } }
+    for k in 0..g(m, pa(s, p) + P_REVP) { if g(m, bt + k * 6) >= 100 { plus += g(m, bt + k * 6) - 100 } else { best = hi(best, g(m, bt + k * 6)) } }
+    if spirit_trait(m, p, T_HALFENERGY) > 0 { best = (best + 1) / 2 }
+    hi(0, best + plus - g(m, pa(s, p) + P_DRAIN))
+}
+
+pub fn play_income(m: [i32], s: i32, p: i32) -> i32 {
+    let at: i32 = g(m, C_FX) + spirit_field(m, p, SP_TRACKE)
+    let bt: i32 = g(m, C_FX) + spirit_field(m, p, SP_TRACKP)
+    let best: i32 = 0
+    let plus: i32 = 0
+    for k in 0..g(m, pa(s, p) + P_REVE) { if g(m, at + k * 6 + 1) >= 100 { plus += g(m, at + k * 6 + 1) - 100 } else { best = hi(best, g(m, at + k * 6 + 1)) } }
+    for k in 0..g(m, pa(s, p) + P_REVP) { if g(m, bt + k * 6 + 1) >= 100 { plus += g(m, bt + k * 6 + 1) - 100 } else { best = hi(best, g(m, bt + k * 6 + 1)) } }
+    best + plus
+}
+
+/// Elements and per-turn effects printed on revealed track spaces.
+pub fn track_effects(mut m: [i32], s: i32, p: i32, depth: i32) {
+    for side in 0..upto(2) {
+        let at: i32 = spirit_field(m, p, if side == 0 { SP_TRACKE } else { SP_TRACKP })
+        for k in 0..g(m, pa(s, p) + (if side == 0 { P_REVE } else { P_REVP })) {
+            let r: i32 = g(m, C_FX) + at + k * 6
+            for x in 0..upto(4) {
+                inc(mut m, pa(s, p) + P_EL + x, (g(m, r + 2) >> (x * 4)) & 15)
+                inc(mut m, pa(s, p) + P_EL + 4 + x, (g(m, r + 3) >> (x * 4)) & 15)
+            }
+            if g(m, r + 5) > 0 { run_fx(mut m, s, 0, g(m, r + 4), g(m, r + 5), depth) }
+        }
+    }
+}
+
+/// Puts one presence from the better track (or the destroyed pile) into a land.
+pub fn settle(mut m: [i32], s: i32, p: i32, l: i32) {
+    let q: i32 = pa(s, p)
+    let ge: i32 = track_gain(m, s, p, true)
+    let gp: i32 = track_gain(m, s, p, false)
+    let regen: bool = spirit_trait(m, p, T_REGEN) > 0 && g(m, q + P_LOST) > 1 && ge < 60 && gp < 60
+    if regen || ge < 0 && gp < 0 {
+        if g(m, q + P_LOST) <= 0 { return }
+        inc(mut m, q + P_LOST, -1)
+    } else if ge >= gp { inc(mut m, q + P_REVE, 1) } else { inc(mut m, q + P_REVP, 1) }
+    let had: i32 = g(m, la(s, l) + L_P + p)
+    inc(mut m, la(s, l) + L_P + p, 1)
+    note(mut m, s, 17, l, p, 1)
+    arrived(mut m, s, p, l, had)
+}
+
+/// Special rules that fire when presence lands somewhere.
+priv fn arrived(mut m: [i32], s: i32, p: i32, l: i32, had: i32) {
+    let actor: i32 = g(m, s + G_ACTOR)
+    put(mut m, s + G_ACTOR, p)
+    if spirit_trait(m, p, T_FORBID) > 0 && had < 2 && sacred(m, s, l, p) { shove(mut m, s, l, M_D, dahan(m, la(s, l)), true) }
+    if spirit_trait(m, p, T_TAILWIND) > 0 { shove(mut m, s, l, M_E | M_D, 1, false) }
+    if spirit_trait(m, p, T_BLAZE) > 0 {
+        let fire: i32 = 0
+        for side in 0..upto(2) {
+            let at: i32 = g(m, C_FX) + spirit_field(m, p, if side == 0 { SP_TRACKE } else { SP_TRACKP })
+            for k in 0..g(m, pa(s, p) + (if side == 0 { P_REVE } else { P_REVP })) { fire += (g(m, at + k * 6 + 2) >> 8) & 15 }
+        }
+        put(mut m, la(s, l) + L_BADUSED, 0)
+        hurt(mut m, s, l, fire, M_INV)
+        if fire >= 2 { add_blight(mut m, s, l, true, 0) }
+        shove(mut m, s, l, M_BEASTS, g(m, la(s, l) + L_BEASTS), true)
+        shove(mut m, s, l, M_D, dahan(m, la(s, l)), false)
+    }
+    put(mut m, s + G_ACTOR, actor)
+}
+
+/// How useful presence in a land is for reaching what matters.
+priv fn site_value(m: [i32], s: i32, p: i32, l: i32) -> i32 {
+    let v: i32 = 0
+    for x in 0..g(m, C_LANDS) {
+        if lt(m, x, LT_TERRAIN) == TR_OCEAN { continue }
+        let d: i32 = dist(m, l, x)
+        if d <= 1 {
+            let covered: bool = false
+            for y in 0..g(m, C_LANDS) { if g(m, la(s, y) + L_P + p) > 0 && dist(m, y, x) <= 1 { covered = true } }
+            let a: i32 = la(s, x)
+            let need: i32 = 20 + lo(6, g(m, a) + 2 * towns(m, a) + 3 * cities(m, a)) * 10
+            v += if covered { need / 5 } else { need }
+        }
+    }
+    let b: i32 = g(m, la(s, l) + L_BLIGHT)
+    let n: i32 = g(m, la(s, l) + L_P + p)
+    if will_ravage(m, s, l) && raw_damage(m, s, l) - defence(m, s, l) >= 2 { v -= 90 }
+    if n == 1 { v += weight(m, W_SACRED) }
+    if n >= 3 { v -= 40 }
+    v * weight(m, W_REACH) / 100 - b * 15 + (if lt(m, l, LT_TERRAIN) == TR_OCEAN { 60 } else { 0 })
+}
+
+/// Growth: adds one presence within `range` of the spirit's presence, in a land allowed by the filters.
+pub fn spread(mut m: [i32], s: i32, p: i32, range: i32, bits: i32, any: i32) {
+    let limit: i32 = spirit_trait(m, p, T_LIMIT)
+    if limit > 0 && presence_total(m, s, p) >= limit + g(m, pa(s, p) + P_LIMIT) { return }
+    let best: i32 = -1
+    let score: i32 = -99999999
+    let anywhere: bool = presence_total(m, s, p) == 0
+    for l in 0..g(m, C_LANDS) {
+        if !presence_ok(m, p, l) { continue }
+        if bits != 0 && land_bits(m, l) & bits == 0 { continue }
+        let a: i32 = la(s, l)
+        if any == 8192 {
+            if g(m, a + L_BLIGHT) > 0 { continue }
+        } else if any != 0 && count(m, a, any & 4095) == 0 && !(any & M_PRESENCE != 0 && all_presence(m, a) > 0) { continue }
+        let ok: bool = anywhere
+        for y in 0..g(m, C_LANDS) { if !ok && g(m, la(s, y) + L_P + p) > 0 && dist(m, y, l) <= range + g(m, pa(s, p) + P_RANGE) { ok = true } }
+        if ok {
+            let v: i32 = site_value(m, s, p, l)
+            if spirit_trait(m, p, T_BLAZE) > 0 {
+                // Where it lands is the attack, so look at what the fire would do.
+                let look: i32 = g(m, C_STATE) + 12 * g(m, C_SIZE)
+                fork_state(mut m, s, look)
+                settle(mut m, look, p, l)
+                v += value(m, look) - value(m, s)
+            }
+            if v > score {
+                score = v
+                best = l
+            }
+        }
+    }
+    if best >= 0 {
+        inc(mut m, s + G_BONUS, (if spirit_trait(m, p, T_BLAZE) > 0 { lo(60, site_value(m, s, p, best)) } else { score }) / 3)
+        settle(mut m, s, p, best)
+    }
+}
+
+/// Moves up to `n` presence one step if that improves reach.
+pub fn drift(mut m: [i32], s: i32, p: i32, n: i32) {
+    for _k in 0..n {
+        let best: i32 = 25
+        let from: i32 = -1
+        let to: i32 = -1
+        for l in 0..g(m, C_LANDS) {
+            if g(m, la(s, l) + L_P + p) <= 0 { continue }
+            inc(mut m, la(s, l) + L_P + p, -1)
+            let here: i32 = site_value(m, s, p, l)
+            for j in 0..lt(m, l, LT_NADJ) {
+                let x: i32 = lt(m, l, LT_ADJ + j)
+                if presence_ok(m, p, x) {
+                    let v: i32 = site_value(m, s, p, x) - here
+                    if v > best {
+                        best = v
+                        from = l
+                        to = x
+                    }
+                }
+            }
+            inc(mut m, la(s, l) + L_P + p, 1)
+        }
+        if from < 0 { return }
+        let had: i32 = g(m, la(s, to) + L_P + p)
+        inc(mut m, la(s, from) + L_P + p, -1)
+        inc(mut m, la(s, to) + L_P + p, 1)
+        note(mut m, s, 15, from, to, M_PRESENCE)
+        arrived(mut m, s, p, to, had)
+    }
+}
+
+// ── elements ──
+
+/// How many innate conditions the current elements meet, plus a little for near misses.
+priv fn innate_score(m: [i32], s: i32, p: i32) -> i32 {
+    let v: i32 = 0
+    let first: i32 = spirit_field(m, p, SP_INNATE)
+    for k in 0..spirit_field(m, p, SP_NINNATE) {
+        let at: i32 = card(m, first + k, K_FX)
+        for i in 0..card(m, first + k, K_NFX) {
+            let r: i32 = g(m, C_FX) + (at + i) * W8
+            if g(m, r) == 61 && g(m, r + 3) == 0 {
+                if has_elements(m, s, p, g(m, r + 1), g(m, r + 2)) { v += 100 } else {
+                    let miss: i32 = 0
+                    for x in 0..upto(4) {
+                        miss += hi(0, ((g(m, r + 1) >> (x * 4)) & 15) - g(m, pa(s, p) + P_EL + x))
+                        miss += hi(0, ((g(m, r + 2) >> (x * 4)) & 15) - g(m, pa(s, p) + P_EL + 4 + x))
+                    }
+                    v += 24 / hi(1, miss)
+                }
+            }
+        }
+    }
+    v
+}
+
+/// An element of choice goes where it helps the innates most.
+pub fn wild_element(mut m: [i32], s: i32, p: i32) {
+    let best: i32 = -1
+    let pick: i32 = 0
+    for e in 0..upto(8) {
+        inc(mut m, pa(s, p) + P_EL + e, 1)
+        let v: i32 = innate_score(m, s, p)
+        inc(mut m, pa(s, p) + P_EL + e, -1)
+        if v > best {
+            best = v
+            pick = e
+        }
+    }
+    inc(mut m, pa(s, p) + P_EL + pick, 1)
+}
+
+priv fn card_elements(mut m: [i32], s: i32, p: i32, c: i32, sign: i32) {
+    for x in 0..upto(4) {
+        inc(mut m, pa(s, p) + P_EL + x, sign * ((card(m, c, K_LOW) >> (x * 4)) & 15))
+        inc(mut m, pa(s, p) + P_EL + 4 + x, sign * ((card(m, c, K_HIGH) >> (x * 4)) & 15))
+    }
+}
+
+// ── targeting ──
+
+/// The land a power would be measured from, or -1 when the target is out of reach.
+priv fn origin_for(m: [i32], s: i32, p: i32, c: i32, l: i32) -> i32 {
+    let range: i32 = card(m, c, K_RANGE) + g(m, pa(s, p) + P_RANGE) + spirit_trait(m, p, T_REACH)
+    if card(m, c, K_IFKIND) == 1 && has_elements(m, s, p, card(m, c, K_IFLOW), card(m, c, K_IFHIGH)) { range += 1 }
+    let src: i32 = card(m, c, K_SRC)
+    let need: i32 = card(m, c, K_SRCBITS)
+    let best: i32 = -1
+    let least: i32 = 99
+    for y in 0..g(m, C_LANDS) {
+        let n: i32 = g(m, la(s, y) + L_P + p)
+        let from: bool = if src == 2 { g(m, pa(s, p) + P_INCARNA) == y } else { n > 0 || src == 0 && g(m, pa(s, p) + P_INCARNA) == y }
+        if !from || src == 1 && !sacred(m, s, y, p) { continue }
+        if need != 0 && land_bits(m, y) & need == 0 { continue }
+        let reach: i32 = range
+        if n >= 3 { reach += spirit_trait(m, p, T_PEAKS) }
+        let d: i32 = dist(m, y, l)
+        if d <= reach && d < least {
+            least = d
+            best = y
+        }
+    }
+    best
+}
+
+priv fn land_ok(m: [i32], s: i32, p: i32, c: i32, l: i32) -> bool {
+    let bits: i32 = card(m, c, K_BITS)
+    let here: i32 = land_bits(m, l)
+    if here == TR_OCEAN {
+        if !ocean_live(m, s, l) { return false }
+        here = TR_OCEAN | TR_COAST | TR_W
+    }
+    if spirit_trait(m, p, T_DOWNPOUR) > 0 && sacred(m, s, l, p) { here = here | TR_W }
+    if bits != 0 && here & bits == 0 { return false }
+    let a: i32 = la(s, l)
+    let any: i32 = card(m, c, K_ANY)
+    let least: i32 = hi(1, card(m, c, K_MIN))
+    if any != 0 {
+        let have: i32 = count(m, a, any)
+        if any & M_BEASTS != 0 { have += beasts_here(m, s, l) - g(m, a + L_BEASTS) }
+        if have < least { return false }
+    }
+    let all: i32 = card(m, c, K_ALL)
+    if all != 0 && count(m, a, all) < 1 { return false }
+    let none: i32 = card(m, c, K_NONE)
+    none == 0 || count(m, a, none) == 0
+}
+
+/// Runs a power from start to finish, including the special rules that hang off using one.
+pub fn use_power(mut m: [i32], s: i32, p: i32, c: i32, l: i32, t: i32, depth: i32) {
+    put(mut m, s + G_ACTOR, p)
+    put(mut m, s + G_TARGETP, t)
+    put(mut m, s + G_KILLS, 0)
+    put(mut m, s + G_PUSHED, 0)
+    put(mut m, s + G_REPEAT, 0)
+    put(mut m, s + G_DREAM, spirit_trait(m, p, T_DREAM))
+    put(mut m, s + G_DMGUP, g(m, pa(s, p) + P_DMG) + spirit_trait(m, p, T_DMGBONUS))
+    put(mut m, pa(s, p) + P_ONCE, 0)
+    for x in 0..g(m, C_LANDS) {
+        put(mut m, la(s, x) + L_BADUSED, 0)
+        put(mut m, la(s, x) + L_FIRST, 0)
+    }
+    let land: i32 = hi(0, l)
+    if card(m, c, K_TARGET) == 0 {
+        let from: i32 = origin_for(m, s, p, c, land)
+        if from < 0 { inc(mut m, pa(s, p) + P_ENERGY, -1) }
+        put(mut m, s + G_ORIGIN, hi(0, if from < 0 { land } else { from }))
+    }
+    run_fx(mut m, s, land, card(m, c, K_FX), card(m, c, K_NFX), depth)
+    put(mut m, s + G_ACTOR, -1)
+    put(mut m, s + G_DREAM, 0)
+    put(mut m, s + G_DMGUP, 0)
+    check_win(mut m, s)
+}
+
+/// A state's worth once the ravage and build already on the table have happened.
+pub fn foresee(mut m: [i32], t: i32) -> i32 {
+    if g(m, t + G_PHASE) != 0 || weight(m, W_FORESEE) == 0 || g(m, t + G_RESULT) != 0 { return value(m, t) }
+    roll_on(mut m, t)
+    value(m, t)
+}
+
+/// Plays out ravage and build on a lookahead state and moves the cards along.
+pub fn roll_on(mut m: [i32], t: i32) {
+    ravage_step(mut m, t)
+    build_step(mut m, t)
+    put(mut m, t + G_PHASE, 1)
+    for k in 0..upto(3) {
+        put(mut m, t + G_RAV + k, g(m, t + G_BLD + k))
+        put(mut m, t + G_BLD + k, 0)
+    }
+}
+
+/// Best target for a power and what it changes. A value of zero or less means "don't bother".
+pub fn best_use(mut m: [i32], s: i32, p: i32, c: i32, depth: i32) -> Pick {
+    let t: i32 = g(m, C_STATE) + depth * g(m, C_SIZE)
+    fork_state(mut m, s, t)
+    let start: i32 = foresee(mut m, t)
+    let out: Pick = Pick { v: 0, l: -1, t: p }
+    let kind: i32 = card(m, c, K_TARGET)
+    if kind == 0 {
+        for l in 0..g(m, C_LANDS) {
+            if !land_ok(m, s, p, c, l) { continue }
+            if origin_for(m, s, p, c, l) < 0 && !(spirit_trait(m, p, T_DAHANRANGE) > 0 && dahan(m, la(s, l)) > 0 && g(m, pa(s, p) + P_ENERGY) > 0) { continue }
+            fork_state(mut m, s, t)
+            use_power(mut m, t, p, c, l, p, depth + 1)
+            let v: i32 = foresee(mut m, t) - start
+            if v > out.v { out = Pick { v: v, l: l, t: p } }
+        }
+        return out
+    }
+    for q in 0..g(m, C_PLAYERS) {
+        if kind == 2 && q == p || kind == 3 && q != p { continue }
+        fork_state(mut m, s, t)
+        use_power(mut m, t, p, c, 0, q, depth + 1)
+        let soft: i32 = soft_value(m, s, t, q)
+        let v: i32 = foresee(mut m, t) - start + soft
+        if v > out.v { out = Pick { v: v, l: -1, t: q } }
+    }
+    out
+}
+
+/// Gifts change a spirit's turn rather than the board, so they get their own estimate.
+priv fn soft_value(m: [i32], s: i32, t: i32, q: i32) -> i32 {
+    let a: i32 = pa(s, q)
+    let b: i32 = pa(t, q)
+    let v: i32 = (g(m, b + P_RANGE) - g(m, a + P_RANGE)) * 40
+    v += (g(m, b + P_DMG) - g(m, a + P_DMG)) * 60
+    v += (g(m, b + P_FAST) - g(m, a + P_FAST)) * 60
+    v += (g(m, b + P_REPEAT) - g(m, a + P_REPEAT)) * 130
+    v += (g(m, b + P_RECLAIM) - g(m, a + P_RECLAIM)) * 90
+    v += (g(m, b + P_PLAYS) - g(m, a + P_PLAYS)) * 80
+    v += (g(m, b + P_REVE) + g(m, b + P_REVP) - g(m, a + P_REVE) - g(m, a + P_REVP)) * 120
+    for e in 0..upto(8) { v += (g(m, b + P_EL + e) - g(m, a + P_EL + e)) * 20 }
+    v
+}
+
+// ── hand ──
+
+pub fn free_slot(m: [i32], p: i32) -> i32 {
+    for k in 0..SLOTN { if g(m, slot(m, p, k) + 1) == 0 { return k } }
+    -1
+}
+
+pub fn give_card(mut m: [i32], p: i32, c: i32) {
+    let k: i32 = free_slot(m, p)
+    if k < 0 { return }
+    put(mut m, slot(m, p, k), c)
+    put(mut m, slot(m, p, k) + 1, LOC_HAND)
+    put(mut m, slot(m, p, k) + 2, 0)
+    inc(mut m, g(m, C_CSTATS) + c * CST, 1)
+}
+
+pub fn reclaim_all(mut m: [i32], p: i32) {
+    for k in 0..SLOTN { if g(m, slot(m, p, k) + 1) == LOC_DISCARD { put(mut m, slot(m, p, k) + 1, LOC_HAND) } }
+}
+
+/// Rough worth of a card to a spirit: what it would do now, how it feeds the innates, its price.
+pub fn card_worth(mut m: [i32], s: i32, p: i32, c: i32) -> i32 {
+    let depth: i32 = 2
+    let t: i32 = g(m, C_STATE) + g(m, C_SIZE)
+    fork_state(mut m, s, t)
+    let before: i32 = innate_score(m, t, p)
+    card_elements(mut m, t, p, c, 1)
+    let gain: i32 = innate_score(m, t, p) - before
+    put(mut m, t + G_PHASE, card(m, c, K_SPEED))
+    let v: i32 = best_use(mut m, t, p, c, depth).v
+    v = lo(v, 1500) + lo(gain, 200) + el_total(card(m, c, K_LOW), card(m, c, K_HIGH)) * 12
+    let rich: i32 = energy_income(m, s, p) + g(m, pa(s, p) + P_ENERGY) / 3
+    let price: i32 = card(m, c, K_COST)
+    v - price * weight(m, W_COST) - hi(0, price - rich - 2) * weight(m, W_COST)
+}
+
+pub fn reclaim_some(mut m: [i32], s: i32, p: i32, n: i32) {
+    for _i in 0..n {
+        let best: i32 = -1
+        let score: i32 = -99999999
+        for k in 0..SLOTN {
+            if g(m, slot(m, p, k) + 1) == LOC_DISCARD {
+                let v: i32 = card_worth(mut m, s, p, g(m, slot(m, p, k)))
+                if v > score {
+                    score = v
+                    best = k
+                }
+            }
+        }
+        if best < 0 { return }
+        put(mut m, slot(m, p, best) + 1, LOC_HAND)
+    }
+}
+
+pub fn forget_one(mut m: [i32], s: i32, p: i32) {
+    let best: i32 = -1
+    let score: i32 = 99999999
+    for k in 0..SLOTN {
+        let at: i32 = g(m, slot(m, p, k) + 1)
+        if at == 0 { continue }
+        let v: i32 = card_worth(mut m, s, p, g(m, slot(m, p, k))) + (if at == LOC_HAND { 60 } else { 0 })
+        if v < score {
+            score = v
+            best = k
+        }
+    }
+    if best >= 0 {
+        note(mut m, s, 23, p, g(m, slot(m, p, best)), 0)
+        put(mut m, slot(m, p, best) + 1, 0)
+    }
+}
+
+/// Draws from a deck area: header words hold position and size, and the deck reshuffles when spent.
+priv fn draw(mut m: [i32], which: i32) -> i32 {
+    let d: i32 = g(m, C_DECKS)
+    let n: i32 = g(m, d + which * 2 + 1)
+    if n == 0 { return -1 }
+    let start: i32 = d + 16 + which * 160
+    if g(m, d + which * 2) >= n {
+        shuffle(mut m, start, n)
+        put(mut m, d + which * 2, 0)
+    }
+    inc(mut m, d + which * 2, 1)
+    g(m, start + g(m, d + which * 2) - 1)
+}
+
+priv fn holds_card(m: [i32], c: i32) -> bool {
+    for p in 0..g(m, C_PLAYERS) { for k in 0..SLOTN { if g(m, slot(m, p, k) + 1) != 0 && g(m, slot(m, p, k)) == c { return true } } }
+    false
+}
+
+/// Gain a power card: looks at four, keeps the best. A major costs a forgotten card.
+pub fn gain_power(mut m: [i32], s: i32, p: i32, n: i32, kind: i32) {
+    for _i in 0..n {
+        let majors: i32 = 0
+        let owned: i32 = 0
+        for k in 0..SLOTN {
+            if g(m, slot(m, p, k) + 1) != 0 {
+                owned += 1
+                if card(m, g(m, slot(m, p, k)), K_TYPE) == 1 { majors += 1 }
+            }
+        }
+        let rich: i32 = energy_income(m, s, p) * 2 + g(m, pa(s, p) + P_ENERGY)
+        let major: bool = kind == 2 || kind == 0 && owned >= 5 && majors < 3 && rich >= 7 + majors * 3
+        let which: i32 = if major { 1 } else { 0 }
+        let best: i32 = -1
+        let score: i32 = -99999999
+        for _j in 0..(if major { 4 } else { rule(m, R_MINORDRAW) }) {
+            let c: i32 = draw(mut m, which)
+            if c < 0 || holds_card(m, c) { continue }
+            inc(mut m, g(m, C_CSTATS) + c * CST + 4, 1)
+            let v: i32 = card_worth(mut m, s, p, c)
+            if v > score {
+                score = v
+                best = c
+            }
+        }
+        if best < 0 { return }
+        if major { forget_one(mut m, s, p) }
+        give_card(mut m, p, best)
+        note(mut m, s, 18, p, best, 0)
+        if spirit_trait(m, p, T_COOL) > 0 && (card(m, best, K_LOW) >> 8) & 15 == 0 && g(m, pa(s, p) + P_USED) & 1048576 == 0 { inc(mut m, pa(s, p) + P_ENERGY, 1) }
+    }
+}
+
+// ── planning a turn ──
+
+/// Chooses which cards to play. Returns the plan's value and leaves the chosen slots in the work area.
+/// `s` already has growth and income applied; the hand is read from the card slots.
+pub fn plan_cards(mut m: [i32], s: i32, p: i32, depth: i32) -> i32 {
+    let w: i32 = g(m, C_WORK)
+    let q: i32 = pa(s, p)
+    let size: i32 = g(m, C_SIZE)
+    let later: i32 = g(m, C_STATE) + depth * size
+    // A copy of the island as it should look when slow powers resolve.
+    fork_state(mut m, s, later)
+    ravage_step(mut m, later)
+    build_step(mut m, later)
+    put(mut m, later + G_PHASE, 1)
+    put(mut m, later + G_RESULT, 0)
+    let lb: i32 = later + G_BLD
+    for k in 0..upto(3) {
+        put(mut m, later + G_RAV + k, g(m, lb + k))
+        put(mut m, lb + k, 0)
+    }
+    let all: bool = g(m, q + P_MARK) == 1
+    let some: i32 = g(m, q + P_RECLAIM)
+    let n: i32 = 0
+    let discards: i32 = 0
+    for k in 0..SLOTN {
+        let where_is: i32 = g(m, slot(m, p, k) + 1)
+        if where_is == LOC_HAND || where_is == LOC_DISCARD && (all || some > 0) {
+            if n >= 12 { continue }
+            let c: i32 = g(m, slot(m, p, k))
+            let slow: bool = card(m, c, K_SPEED) == 1
+            let at: i32 = if slow { later } else { s }
+            card_elements(mut m, at, p, c, 1)
+            let v: i32 = best_use(mut m, at, p, c, depth + 1).v
+            card_elements(mut m, at, p, c, -1)
+            if slow { v = v * weight(m, W_SLOW) / 100 }
+            put(mut m, w + n * 4, k)
+            put(mut m, w + n * 4 + 1, lo(v, 2500))
+            put(mut m, w + n * 4 + 2, card(m, c, K_COST))
+            put(mut m, w + n * 4 + 3, if where_is == LOC_DISCARD && !all { 1 } else { 0 })
+            if where_is == LOC_DISCARD { discards += 1 }
+            n += 1
+        }
+    }
+    // Innate values are cached by which thresholds are met.
+    let cache: i32 = w + 64
+    for k in 0..upto(256) { put(mut m, cache + k, -1) }
+    let plays: i32 = play_income(m, s, p) + g(m, q + P_PLAYS)
+    let energy: i32 = g(m, q + P_ENERGY)
+    let best: i32 = -99999999
+    let best_mask: i32 = 0
+    let think: i32 = lo(8, weight(m, W_THINK))
+    let top: i32 = w + 330
+    for k in 0..upto(8) {
+        put(mut m, top + k * 2, -1)
+        put(mut m, top + k * 2 + 1, -99999999)
+    }
+    let total: i32 = 1 << n
+    let hand: i32 = 0
+    for k in 0..n { if g(m, w + k * 4 + 3) == 0 { hand += 1 } }
+    let want: i32 = play_income(m, s, p)
+    for set in 0..total {
+        let used: i32 = 0
+        let cost: i32 = 0
+        let v: i32 = 0
+        let back: i32 = 0
+        for k in 0..n {
+            if (set >> k) & 1 == 1 {
+                used += 1
+                v += g(m, w + k * 4 + 1)
+                cost += g(m, w + k * 4 + 2)
+                back += g(m, w + k * 4 + 3)
+            }
+        }
+        if used > plays || cost > energy || back > some { continue }
+        for k in 0..n { if (set >> k) & 1 == 1 { card_elements(mut m, s, p, g(m, slot(m, p, g(m, w + k * 4))), 1) } }
+        v += innates_value(mut m, s, later, p, cache, depth + 1)
+        for k in 0..n { if (set >> k) & 1 == 1 { card_elements(mut m, s, p, g(m, slot(m, p, g(m, w + k * 4))), -1) } }
+        v += (energy - cost) * weight(m, W_ENERGY)
+        if g(m, q + P_USED) & 1048576 != 0 { v += used * weight(m, W_ENERGY) }
+        let rest: i32 = hand + back - used
+        v += lo(rest, 6) * weight(m, W_HAND) - hi(0, want - rest) * weight(m, W_DRY)
+        if v > best {
+            best = v
+            best_mask = set
+        }
+        // Keep the few best sets for a full look.
+        let at: i32 = think
+        while at > 0 && g(m, top + at * 2 - 1) < v { at -= 1 }
+        if at < think {
+            let k: i32 = think - 1
+            while k > at {
+                put(mut m, top + k * 2, g(m, top + k * 2 - 2))
+                put(mut m, top + k * 2 + 1, g(m, top + k * 2 - 1))
+                k -= 1
+            }
+            put(mut m, top + at * 2, set)
+            put(mut m, top + at * 2 + 1, v)
+        }
+    }
+    put(mut m, w + 60, best_mask)
+    put(mut m, w + 61, n)
+    put(mut m, w + 62, hand)
+    best
+}
+
+priv fn innates_value(mut m: [i32], s: i32, later: i32, p: i32, cache: i32, depth: i32) -> i32 {
+    let first: i32 = spirit_field(m, p, SP_INNATE)
+    let total: i32 = 0
+    for k in 0..lo(4, spirit_field(m, p, SP_NINNATE)) {
+        let c: i32 = first + k
+        let bits: i32 = 0
+        let seen: i32 = 0
+        for i in 0..card(m, c, K_NFX) {
+            let r: i32 = g(m, C_FX) + (card(m, c, K_FX) + i) * W8
+            if g(m, r) == 61 && g(m, r + 3) == 0 && seen < 6 {
+                if has_elements(m, s, p, g(m, r + 1), g(m, r + 2)) { bits = bits | (1 << seen) }
+                seen += 1
+            }
+        }
+        if bits == 0 && seen > 0 { continue }
+        let at: i32 = cache + k * 64 + bits
+        if g(m, at) < 0 {
+            let slow: bool = card(m, c, K_SPEED) == 1
+            let on: i32 = if slow { later } else { s }
+            if slow { for e in 0..upto(8) { put(mut m, pa(later, p) + P_EL + e, g(m, pa(s, p) + P_EL + e)) } }
+            let v: i32 = best_use(mut m, on, p, c, depth).v
+            if slow {
+                v = v * weight(m, W_SLOW) / 100
+                for e in 0..upto(8) { put(mut m, pa(later, p) + P_EL + e, 0) }
+            }
+            put(mut m, at, lo(v, 2500))
+        }
+        total += g(m, at)
+    }
+    total
+}

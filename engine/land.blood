@@ -1,0 +1,755 @@
+/// Pieces on the island: counting, damage, destruction, blight and movement.
+namespace si
+
+// Piece masks used by effects.
+pub const M_E: i32 = 1
+pub const M_T: i32 = 2
+pub const M_C: i32 = 4
+pub const M_D: i32 = 8
+pub const M_BLIGHT: i32 = 16
+pub const M_BEASTS: i32 = 32
+pub const M_DISEASE: i32 = 64
+pub const M_WILDS: i32 = 128
+pub const M_BADLANDS: i32 = 256
+pub const M_VITALITY: i32 = 512
+pub const M_PRESENCE: i32 = 1024
+pub const M_STRIFE: i32 = 2048
+pub const M_INV: i32 = 7
+
+// Terrain masks.
+pub const TR_J: i32 = 1
+pub const TR_M: i32 = 2
+pub const TR_S: i32 = 4
+pub const TR_W: i32 = 8
+pub const TR_OCEAN: i32 = 16
+pub const TR_COAST: i32 = 32
+pub const TR_INLAND: i32 = 64
+
+@inline
+pub fn towns(m: [i32], a: i32) -> i32 { g(m, a + 1) + g(m, a + 2) + g(m, a + 3) + g(m, a + 4) }
+
+@inline
+pub fn cities(m: [i32], a: i32) -> i32 { g(m, a + 5) + g(m, a + 6) + g(m, a + 7) + g(m, a + 8) + g(m, a + 9) }
+
+@inline
+pub fn dahan(m: [i32], a: i32) -> i32 {
+    g(m, a + 10) + g(m, a + 11) + g(m, a + 12) + g(m, a + 13) + g(m, a + 14) + g(m, a + 15)
+}
+
+@inline
+pub fn invaders(m: [i32], a: i32) -> i32 { g(m, a) + towns(m, a) + cities(m, a) }
+
+@inline
+pub fn strife(m: [i32], a: i32) -> i32 { g(m, a + L_SE) + g(m, a + L_ST) + g(m, a + L_SC) }
+
+pub fn all_presence(m: [i32], a: i32) -> i32 { g(m, a + 25) + g(m, a + 26) + g(m, a + 27) + g(m, a + 28) }
+
+/// How many pieces in land address `a` match the mask.
+pub fn count(m: [i32], a: i32, mask: i32) -> i32 {
+    let n: i32 = 0
+    if mask & M_E != 0 { n += g(m, a) }
+    if mask & M_T != 0 { n += towns(m, a) }
+    if mask & M_C != 0 { n += cities(m, a) }
+    if mask & M_D != 0 { n += dahan(m, a) }
+    if mask & M_BLIGHT != 0 { n += g(m, a + L_BLIGHT) }
+    if mask & M_BEASTS != 0 { n += g(m, a + L_BEASTS) }
+    if mask & M_DISEASE != 0 { n += g(m, a + L_DISEASE) }
+    if mask & M_WILDS != 0 { n += g(m, a + L_WILDS) }
+    if mask & M_BADLANDS != 0 { n += g(m, a + L_BADLANDS) }
+    if mask & M_VITALITY != 0 { n += g(m, a + L_VITALITY) }
+    if mask & M_STRIFE != 0 { n += strife(m, a) }
+    n
+}
+
+/// -1 health at a sacred site of the heat spirit (R_HEATP is that player's index plus one).
+@inline
+priv fn heat(m: [i32], a: i32) -> i32 {
+    let p: i32 = rule(m, R_HEATP)
+    if p > 0 && g(m, a + L_P + p - 1) >= 2 { 1 } else { 0 }
+}
+
+pub fn town_hp(m: [i32], a: i32) -> i32 {
+    let durable: i32 = if rule(m, R_DURABLE) > 0 && g(m, a + L_BLIGHT) == 0 { 2 } else { 0 }
+    lo(4, hi(1, 2 + rule(m, R_TCHP) + durable + g(m, a + L_HPMOD) - heat(m, a)))
+}
+
+pub fn city_hp(m: [i32], a: i32) -> i32 { lo(5, hi(1, 3 + rule(m, R_TCHP) + g(m, a + L_HPMOD) - heat(m, a))) }
+
+pub fn dahan_hp(m: [i32], a: i32) -> i32 {
+    let p: i32 = rule(m, R_HOMEP)
+    let home: i32 = if p > 0 && g(m, a + L_P + p - 1) > 0 { 4 } else { 0 }
+    lo(6, hi(1, rule(m, R_DAHANHP) + g(m, a + L_DHP) + home))
+}
+
+pub fn finish(mut m: [i32], s: i32, result: i32, reason: i32) {
+    if g(m, s + G_RESULT) == 0 {
+        put(mut m, s + G_RESULT, result)
+        put(mut m, s + G_REASON, reason)
+        note(mut m, s, 90, result, reason, 0)
+    }
+}
+
+/// Fear goes into the pool; each full pool earns a fear card.
+pub fn add_fear(mut m: [i32], s: i32, n: i32) {
+    if n <= 0 { return }
+    inc(mut m, s + G_FEARALL, n)
+    inc(mut m, s + G_FEAR, n)
+    let need: i32 = (rule(m, R_FEARPER) + rule(m, R_FEAREXTRA)) * g(m, C_PLAYERS)
+    while g(m, s + G_FEAR) >= need && g(m, s + G_RESULT) == 0 {
+        inc(mut m, s + G_FEAR, 0 - need)
+        inc(mut m, s + G_EARNED, 1)
+        inc(mut m, s + G_FDRAWN, 1)
+        let d: i32 = g(m, s + G_FDRAWN)
+        let a1: i32 = g(m, C_FEARDIV)
+        let a2: i32 = a1 + g(m, C_FEARDIV + 1)
+        let a3: i32 = a2 + g(m, C_FEARDIV + 2)
+        put(mut m, s + G_TERROR, if d >= a2 { 3 } else if d >= a1 { 2 } else { 1 })
+        if d >= a3 { finish(mut m, s, 1, 4) }
+    }
+}
+
+/// Which spirit's special rules cover presence in a land.
+pub fn trait_here(m: [i32], s: i32, l: i32, t: i32) -> i32 {
+    let best: i32 = 0
+    for p in 0..g(m, C_PLAYERS) {
+        let v: i32 = spirit_trait(m, p, t)
+        if v != 0 && g(m, la(s, l) + L_P + p) > 0 { best = hi(best, v) }
+    }
+    best
+}
+
+/// True when the land counts as a sacred site for spirit `p`.
+pub fn sacred(m: [i32], s: i32, l: i32, p: i32) -> bool {
+    let n: i32 = g(m, la(s, l) + L_P + p)
+    n >= 2 || n == 1 && spirit_trait(m, p, T_SACREDIN) & lt(m, l, LT_TERRAIN) != 0
+}
+
+/// Destroys one presence of spirit `p` in land `l`.
+pub fn lose_presence(mut m: [i32], s: i32, l: i32, p: i32) {
+    let at: i32 = la(s, l) + L_P + p
+    if g(m, at) <= 0 { return }
+    inc(mut m, at, -1)
+    inc(mut m, pa(s, p) + P_LOST, 1)
+    note(mut m, s, 14, l, p, 0)
+    if spirit_trait(m, p, T_PLAGUEDEATH) > 0 { inc(mut m, la(s, l) + L_DISEASE, 1) }
+    let boom: i32 = spirit_trait(m, p, T_COLLAPSE)
+    if boom > 0 {
+        hurt(mut m, s, l, boom, M_INV)
+        hurt_dahan(mut m, s, l, boom)
+    }
+    let any: i32 = g(m, pa(s, p) + P_INCARNA) + 1
+    for k in 0..g(m, C_LANDS) { any += g(m, la(s, k) + L_P + p) }
+    if any <= 0 { finish(mut m, s, 2, 2) }
+}
+
+/// Takes one blight from the pool into land `l`, with presence loss and cascade.
+pub fn add_blight(mut m: [i32], s: i32, l: i32, by_spirit: bool, depth: i32) {
+    let a: i32 = la(s, l)
+    if g(m, a + L_NOBLIGHT) > 0 { return }
+    if g(m, a + L_VITALITY) > 0 && g(m, a + L_BLIGHT) == 0 {
+        inc(mut m, a + L_VITALITY, -1)
+        return
+    }
+    let had: i32 = g(m, a + L_BLIGHT)
+    inc(mut m, a + L_BLIGHT, 1)
+    inc(mut m, s + G_BLIGHTS, 1)
+    note(mut m, s, 10, l, 1, 0)
+    take_pool(mut m, s)
+    if g(m, s + G_RESULT) != 0 { return }
+    let guarded: bool = false
+    for p in 0..g(m, C_PLAYERS) {
+        if spirit_trait(m, p, T_BEDROCK) > 0 && g(m, a + L_P + p) >= g(m, a + L_BLIGHT) { guarded = true }
+    }
+    if guarded { return }
+    let kept: bool = trait_here(m, s, l, T_COMMUNITY) > 0 && dahan(m, a) > 0
+    for p in 0..g(m, C_PLAYERS) {
+        if g(m, a + L_P + p) > 0 && !(by_spirit && spirit_trait(m, p, T_FIREPROOF) > 0) && !kept {
+            lose_presence(mut m, s, l, p)
+        }
+    }
+    if rule(m, R_HUNTERS) > 0 && !by_spirit && g(m, a + L_BEASTS) > 0 {
+        inc(mut m, a + L_BEASTS, -1)
+        inc(mut m, s + G_COUNT, 1)
+    }
+    if had > 0 && depth < 12 && g(m, a + L_GATE) == 0 {
+        let best: i32 = -1
+        let score: i32 = -999999
+        for k in 0..lt(m, l, LT_NADJ) {
+            let n: i32 = lt(m, l, LT_ADJ + k)
+            if lt(m, n, LT_TERRAIN) != TR_OCEAN {
+                let b: i32 = la(s, n)
+                let v: i32 = 0 - 100 * lo(3, g(m, b + L_BLIGHT)) - 20 * all_presence(m, b) - 5 * count(m, b, M_BEASTS)
+                if v > score {
+                    score = v
+                    best = n
+                }
+            }
+        }
+        if best >= 0 { add_blight(mut m, s, best, by_spirit, depth + 1) }
+    }
+}
+
+/// One blight leaves the blight card; an empty card flips or ends the game.
+pub fn take_pool(mut m: [i32], s: i32) {
+    inc(mut m, s + G_POOL, -1)
+    if g(m, s + G_POOL) <= 0 {
+        if g(m, s + G_BLIGHTED) == 0 { flip_blight(mut m, s) } else { finish(mut m, s, 2, 1) }
+    }
+}
+
+pub fn remove_blight(mut m: [i32], s: i32, l: i32) {
+    let a: i32 = la(s, l)
+    if g(m, a + L_BLIGHT) <= 0 { return }
+    inc(mut m, a + L_BLIGHT, -1)
+    note(mut m, s, 11, l, 1, 0)
+    let hold: i32 = rule(m, R_SLOWHEAL)
+    if hold > 0 {
+        inc(mut m, s + G_HELD, 1)
+        if g(m, s + G_HELD) >= hold * g(m, C_PLAYERS) {
+            inc(mut m, s + G_POOL, g(m, s + G_HELD))
+            put(mut m, s + G_HELD, 0)
+        }
+    } else { inc(mut m, s + G_POOL, 1) }
+}
+
+@inline
+priv fn trim_strife(mut m: [i32], a: i32) {
+    put(mut m, a + L_SE, lo(g(m, a + L_SE), g(m, a)))
+    put(mut m, a + L_ST, lo(g(m, a + L_ST), towns(m, a) * 3))
+    put(mut m, a + L_SC, lo(g(m, a + L_SC), cities(m, a) * 3))
+}
+
+/// Takes one invader of kind 0/1/2 out of a land, most damaged first. False when there is none.
+pub fn take_invader(mut m: [i32], a: i32, kind: i32) -> bool {
+    if kind == 0 {
+        if g(m, a) <= 0 { return false }
+        inc(mut m, a, -1)
+        trim_strife(mut m, a)
+        return true
+    }
+    let base: i32 = if kind == 1 { a + L_T } else { a + L_C }
+    let i: i32 = if kind == 1 { 3 } else { 4 }
+    while i >= 0 {
+        if g(m, base + i) > 0 {
+            inc(mut m, base + i, -1)
+            trim_strife(mut m, a)
+            return true
+        }
+        i -= 1
+    }
+    false
+}
+
+/// Destroys one invader, with its fear and every "when destroyed" rule.
+pub fn destroy_invader(mut m: [i32], s: i32, l: i32, kind: i32) -> bool {
+    let a: i32 = la(s, l)
+    if g(m, s + G_DREAM) > 0 {
+        if count(m, a, 1 << kind) <= 0 { return false }
+        add_fear(mut m, s, if kind == 0 { g(m, s + G_DREAM) - 1 } else if kind == 1 { 1 + g(m, s + G_DREAM) } else { 5 })
+        inc(mut m, s + G_KILLS, 1)
+        if kind < 2 { shove(mut m, s, l, 1 << kind, 1, false) }
+        return true
+    }
+    if kind == 0 && rule(m, R_WARY) > 0 && g(m, a + L_FIRST) == 0 && g(m, a) > 0 && g(m, s + G_ACTOR) >= 0 {
+        put(mut m, a + L_FIRST, 1)
+        add_fear(mut m, s, 1)
+        shove(mut m, s, l, M_E, 1, true)
+        return true
+    }
+    if !take_invader(mut m, a, kind) { return false }
+    inc(mut m, s + G_KE + kind, 1)
+    inc(mut m, s + G_KILLS, 1)
+    note(mut m, s, 12, l, kind, 0)
+    if kind > 0 { add_fear(mut m, s, kind) }
+    true
+}
+
+/// Splits `n` damage over the invaders in the mask, taking the most valuable kills first.
+/// Returns how many were destroyed. Badlands add to the first damage each action deals.
+pub fn hurt(mut m: [i32], s: i32, l: i32, n: i32, mask: i32) -> i32 {
+    let a: i32 = la(s, l)
+    if n <= 0 || count(m, a, mask & M_INV) == 0 { return 0 }
+    let left: i32 = n
+    if g(m, a + L_BADUSED) == 0 {
+        left += g(m, a + L_BADLANDS) + trait_badlands(m, s, l)
+        let p: i32 = g(m, s + G_ACTOR)
+        if p >= 0 && g(m, s + G_DMGUP) > 0 {
+            left += g(m, s + G_DMGUP)
+            put(mut m, s + G_DMGUP, 0)
+        }
+        put(mut m, a + L_BADUSED, 1)
+    }
+    if g(m, s + G_DREAM) > 0 { return dream_hurt(mut m, s, l, left, mask) }
+    let killed: i32 = 0
+    let th: i32 = town_hp(m, a)
+    let ch: i32 = city_hp(m, a)
+    while left > 0 {
+        // Best value per damage among kills that fit.
+        let kind: i32 = -1
+        let slot: i32 = 0
+        let best: i32 = 0
+        if mask & M_C != 0 {
+            for d in 0..upto(5) {
+                let need: i32 = hi(1, ch - d)
+                if g(m, a + L_C + d) > 0 && need <= left && 660 / need > best {
+                    best = 660 / need
+                    kind = 2
+                    slot = d
+                }
+            }
+        }
+        if mask & M_T != 0 {
+            for d in 0..upto(4) {
+                let need: i32 = hi(1, th - d)
+                if g(m, a + L_T + d) > 0 && need <= left && 360 / need > best {
+                    best = 360 / need
+                    kind = 1
+                    slot = d
+                }
+            }
+        }
+        if mask & M_E != 0 && g(m, a) > 0 && 110 > best {
+            best = 110
+            kind = 0
+        }
+        if kind < 0 { break }
+        if kind == 0 {
+            left -= 1
+            destroy_invader(mut m, s, l, 0)
+            killed += 1
+        } else {
+            let need: i32 = hi(1, (if kind == 1 { th } else { ch }) - slot)
+            left -= need
+            // Move the chosen one to the most damaged slot so take_invader removes it.
+            let base: i32 = if kind == 1 { a + L_T } else { a + L_C }
+            let last: i32 = if kind == 1 { 3 } else { 4 }
+            inc(mut m, base + slot, -1)
+            inc(mut m, base + last, 1)
+            destroy_invader(mut m, s, l, kind)
+            killed += 1
+        }
+        if g(m, s + G_RESULT) != 0 { return killed }
+    }
+    while left > 0 {
+        // What is left wounds something that survives this turn.
+        let hit: bool = false
+        if mask & M_C != 0 {
+            let d: i32 = 3
+            while d >= 0 && !hit {
+                if g(m, a + L_C + d) > 0 && d + 1 < ch {
+                    inc(mut m, a + L_C + d, -1)
+                    inc(mut m, a + L_C + d + 1, 1)
+                    hit = true
+                }
+                d -= 1
+            }
+        }
+        if !hit && mask & M_T != 0 {
+            let d: i32 = 2
+            while d >= 0 && !hit {
+                if g(m, a + L_T + d) > 0 && d + 1 < th {
+                    inc(mut m, a + L_T + d, -1)
+                    inc(mut m, a + L_T + d + 1, 1)
+                    hit = true
+                }
+                d -= 1
+            }
+        }
+        if !hit { break }
+        left -= 1
+    }
+    killed
+}
+
+/// "To Dream a Thousand Deaths": would-be kills become fear, and small invaders are pushed.
+priv fn dream_hurt(mut m: [i32], s: i32, l: i32, n: i32, mask: i32) -> i32 {
+    let a: i32 = la(s, l)
+    let left: i32 = n
+    let hits: i32 = 0
+    if mask & M_C != 0 {
+        let c: i32 = lo(cities(m, a), left / city_hp(m, a))
+        left -= c * city_hp(m, a)
+        add_fear(mut m, s, 5 * c)
+        hits += c
+    }
+    let t: i32 = if mask & M_T != 0 { lo(towns(m, a), left / town_hp(m, a)) } else { 0 }
+    left -= t * town_hp(m, a)
+    add_fear(mut m, s, (1 + g(m, s + G_DREAM)) * t)
+    let e: i32 = if mask & M_E != 0 { lo(g(m, a), left) } else { 0 }
+    add_fear(mut m, s, (g(m, s + G_DREAM) - 1) * e)
+    if t > 0 { shove(mut m, s, l, M_T, t, true) }
+    if e > 0 { shove(mut m, s, l, M_E, e, true) }
+    hits + t + e
+}
+
+/// Damage to each matching invader.
+pub fn hurt_each(mut m: [i32], s: i32, l: i32, n: i32, mask: i32) -> i32 {
+    let a: i32 = la(s, l)
+    if n <= 0 || count(m, a, mask & M_INV) == 0 { return 0 }
+    if g(m, s + G_DREAM) > 0 {
+        let killed: i32 = 0
+        if mask & M_T != 0 && n >= town_hp(m, a) {
+            let t: i32 = towns(m, a)
+            killed += t
+            add_fear(mut m, s, 2 * t)
+            shove(mut m, s, l, M_T, t, true)
+        }
+        if mask & M_C != 0 && n >= city_hp(m, a) {
+            killed += cities(m, a)
+            add_fear(mut m, s, 5 * cities(m, a))
+        }
+        if mask & M_E != 0 {
+            killed += g(m, a)
+            shove(mut m, s, l, M_E, g(m, a), true)
+        }
+        return killed
+    }
+    let killed: i32 = 0
+    let extra: i32 = if g(m, a + L_BADUSED) == 0 { g(m, a + L_BADLANDS) + trait_badlands(m, s, l) } else { 0 }
+    let th: i32 = town_hp(m, a)
+    let ch: i32 = city_hp(m, a)
+    if mask & M_C != 0 {
+        let d: i32 = 4
+        while d >= 0 {
+            let k: i32 = g(m, a + L_C + d)
+            if k > 0 {
+                if d + n >= ch {
+                    put(mut m, a + L_C + d, 0)
+                    inc(mut m, a + L_C + 4, k)
+                    for _i in 0..k { destroy_invader(mut m, s, l, 2) }
+                    killed += k
+                } else {
+                    put(mut m, a + L_C + d, 0)
+                    inc(mut m, a + L_C + d + n, k)
+                }
+            }
+            d -= 1
+        }
+    }
+    if mask & M_T != 0 {
+        let d: i32 = 3
+        while d >= 0 {
+            let k: i32 = g(m, a + L_T + d)
+            if k > 0 {
+                if d + n >= th {
+                    put(mut m, a + L_T + d, 0)
+                    inc(mut m, a + L_T + 3, k)
+                    for _i in 0..k { destroy_invader(mut m, s, l, 1) }
+                    killed += k
+                } else {
+                    put(mut m, a + L_T + d, 0)
+                    inc(mut m, a + L_T + d + n, k)
+                }
+            }
+            d -= 1
+        }
+    }
+    if mask & M_E != 0 {
+        let k: i32 = g(m, a)
+        for _i in 0..k { destroy_invader(mut m, s, l, 0) }
+        killed += k
+    }
+    let bonus: i32 = extra + g(m, s + G_DMGUP)
+    put(mut m, s + G_DMGUP, 0)
+    put(mut m, a + L_BADUSED, 1)
+    if bonus > 0 { killed += hurt(mut m, s, l, bonus, mask) }
+    killed
+}
+
+/// Damage to dahan; returns how many died.
+pub fn hurt_dahan(mut m: [i32], s: i32, l: i32, n: i32) -> i32 {
+    let a: i32 = la(s, l)
+    if n <= 0 || g(m, a + L_SAFED) > 0 || g(m, s + G_SAFEDAHAN) > 0 { return 0 }
+    let left: i32 = n
+    let hp: i32 = dahan_hp(m, a)
+    let died: i32 = 0
+    let d: i32 = 5
+    while d >= 0 {
+        while g(m, a + L_D + d) > 0 && left >= hi(1, hp - d) {
+            left -= hi(1, hp - d)
+            inc(mut m, a + L_D + d, -1)
+            if g(m, a + L_GUARD) > 0 {
+                inc(mut m, a + L_GUARD, -1)
+                inc(mut m, a + L_D, 1)
+            } else { died += 1 }
+        }
+        d -= 1
+    }
+    d = 4
+    while d >= 0 && left > 0 {
+        if g(m, a + L_D + d) > 0 && d + left < hp {
+            inc(mut m, a + L_D + d, -1)
+            inc(mut m, a + L_D + d + left, 1)
+            left = 0
+        }
+        d -= 1
+    }
+    inc(mut m, s + G_KD, died)
+    if died > 0 { note(mut m, s, 13, l, died, 0) }
+    died
+}
+
+pub fn destroy_dahan(mut m: [i32], s: i32, l: i32, n: i32) -> i32 {
+    let a: i32 = la(s, l)
+    if g(m, a + L_SAFED) > 0 { return 0 }
+    let died: i32 = 0
+    let d: i32 = 5
+    while d >= 0 && died < n {
+        while g(m, a + L_D + d) > 0 && died < n {
+            inc(mut m, a + L_D + d, -1)
+            died += 1
+        }
+        d -= 1
+    }
+    let saved: i32 = lo(died, g(m, a + L_GUARD))
+    inc(mut m, a + L_D, saved)
+    inc(mut m, a + L_GUARD, 0 - saved)
+    inc(mut m, s + G_KD, died - saved)
+    if died > saved { note(mut m, s, 13, l, died - saved, 0) }
+    died - saved
+}
+
+/// Moves one piece of a single-bit kind between lands. Presence uses the acting spirit's own.
+pub fn move_piece(mut m: [i32], s: i32, from: i32, to: i32, bit: i32) -> bool {
+    let a: i32 = la(s, from)
+    let b: i32 = la(s, to)
+    let ocean: bool = lt(m, to, LT_TERRAIN) == TR_OCEAN
+    if bit == M_E || bit == M_T || bit == M_C {
+        let kind: i32 = if bit == M_E { 0 } else if bit == M_T { 1 } else { 2 }
+        if ocean {
+            if !take_invader(mut m, a, kind) { return false }
+            drown(mut m, s, kind)
+            return true
+        }
+        if kind == 0 {
+            if g(m, a) <= 0 { return false }
+            let st: i32 = if g(m, a + L_SE) >= g(m, a) { 1 } else { 0 }
+            inc(mut m, a, -1)
+            inc(mut m, b, 1)
+            inc(mut m, a + L_SE, 0 - st)
+            inc(mut m, b + L_SE, st)
+            return true
+        }
+        let base: i32 = if kind == 1 { L_T } else { L_C }
+        let top: i32 = if kind == 1 { 4 } else { 5 }
+        for d in 0..top {
+            if g(m, a + base + d) > 0 {
+                let f: i32 = if kind == 1 { L_ST } else { L_SC }
+                let have: i32 = if kind == 1 { towns(m, a) } else { cities(m, a) }
+                let st: i32 = if g(m, a + f) >= have { 1 } else { 0 }
+                inc(mut m, a + base + d, -1)
+                inc(mut m, b + base + d, 1)
+                inc(mut m, a + f, 0 - st)
+                inc(mut m, b + f, st)
+                return true
+            }
+        }
+        return false
+    }
+    if bit == M_D {
+        for d in 0..upto(6) {
+            if g(m, a + L_D + d) > 0 {
+                inc(mut m, a + L_D + d, -1)
+                if ocean { inc(mut m, s + G_KD, 1) } else { inc(mut m, b + L_D + d, 1) }
+                follow(mut m, s, from, to, T_WITHDAHAN)
+                return true
+            }
+        }
+        return false
+    }
+    if bit == M_PRESENCE {
+        let p: i32 = hi(0, g(m, s + G_ACTOR))
+        if g(m, a + L_P + p) <= 0 { return false }
+        inc(mut m, a + L_P + p, -1)
+        inc(mut m, b + L_P + p, 1)
+        return true
+    }
+    if ocean { return false }
+    let f: i32 = token_field(bit)
+    if g(m, a + f) <= 0 { return false }
+    inc(mut m, a + f, -1)
+    inc(mut m, b + f, 1)
+    if bit == M_BEASTS { follow(mut m, s, from, to, T_WITHBEASTS) }
+    true
+}
+
+pub fn token_field(bit: i32) -> i32 {
+    match bit {
+        16 => L_BLIGHT,
+        32 => L_BEASTS,
+        64 => L_DISEASE,
+        128 => L_WILDS,
+        256 => L_BADLANDS,
+        512 => L_VITALITY,
+        _ => L_FIRST,
+    }
+}
+
+/// Drowned invaders feed the ocean's spirit.
+pub fn drown(mut m: [i32], s: i32, kind: i32) {
+    inc(mut m, s + G_KE + kind, 1)
+    if kind > 0 { add_fear(mut m, s, kind) }
+    for p in 0..g(m, C_PLAYERS) {
+        if spirit_trait(m, p, T_OCEAN) > 0 {
+            inc(mut m, pa(s, p) + P_RES, kind + 1)
+            let rate: i32 = g(m, C_PLAYERS)
+            while g(m, pa(s, p) + P_RES) >= rate {
+                inc(mut m, pa(s, p) + P_RES, 0 - rate)
+                inc(mut m, pa(s, p) + P_ENERGY, 1)
+            }
+        }
+    }
+}
+
+/// Presence that may travel with dahan or beasts does so when the new land is at least as useful.
+priv fn follow(mut m: [i32], s: i32, from: i32, to: i32, t: i32) {
+    if lt(m, to, LT_TERRAIN) == TR_OCEAN { return }
+    for p in 0..g(m, C_PLAYERS) {
+        if spirit_trait(m, p, t) > 0 {
+            let a: i32 = la(s, from) + L_P + p
+            let b: i32 = la(s, to) + L_P + p
+            if g(m, a) > 1 && g(m, b) == 0 || g(m, a) == 1 && g(m, b) == 1 || g(m, a) > 2 {
+                inc(mut m, a, -1)
+                inc(mut m, b, 1)
+            }
+        }
+    }
+}
+
+/// Pushes up to `n` pieces, one at a time, to whichever neighbour helps most.
+/// With `force` a piece moves even when every destination is worse.
+pub fn shove(mut m: [i32], s: i32, l: i32, mask: i32, n: i32, force: bool) -> i32 {
+    let moved: i32 = 0
+    for _k in 0..n {
+        let best: i32 = if force { -99999999 } else { 0 }
+        let bit_best: i32 = 0
+        let to_best: i32 = -1
+        let bit: i32 = 1
+        let here: i32 = land_value(m, s, l)
+        while bit <= 1024 {
+            if mask & bit != 0 && has_piece(m, s, l, bit) {
+                for k in 0..lt(m, l, LT_NADJ) {
+                    let to: i32 = lt(m, l, LT_ADJ + k)
+                    if can_enter(m, s, l, to, bit) {
+                        let v: i32 = move_gain(mut m, s, l, to, bit, here)
+                        if v > best {
+                            best = v
+                            bit_best = bit
+                            to_best = to
+                        }
+                    }
+                }
+            }
+            bit = bit * 2
+        }
+        if to_best < 0 { break }
+        move_piece(mut m, s, l, to_best, bit_best)
+        note(mut m, s, 15, l, to_best, bit_best)
+        if g(m, s + G_RESULT) != 0 { return moved }
+        if bit_best & M_INV != 0 { inc(mut m, s + G_PUSHED, 1) }
+        moved += 1
+    }
+    moved
+}
+
+/// Gathers up to `n` pieces from neighbours into `l`.
+pub fn pull(mut m: [i32], s: i32, l: i32, mask: i32, n: i32, force: bool) -> i32 {
+    let moved: i32 = 0
+    for _k in 0..n {
+        let best: i32 = if force { -99999999 } else { 0 }
+        let bit_best: i32 = 0
+        let from_best: i32 = -1
+        let bit: i32 = 1
+        while bit <= 1024 {
+            if mask & bit != 0 {
+                for k in 0..lt(m, l, LT_NADJ) {
+                    let from: i32 = lt(m, l, LT_ADJ + k)
+                    if has_piece(m, s, from, bit) && can_enter(m, s, from, l, bit) {
+                        let v: i32 = move_gain(mut m, s, from, l, bit, land_value(m, s, from))
+                        if v > best {
+                            best = v
+                            bit_best = bit
+                            from_best = from
+                        }
+                    }
+                }
+            }
+            bit = bit * 2
+        }
+        if from_best < 0 { break }
+        move_piece(mut m, s, from_best, l, bit_best)
+        note(mut m, s, 15, from_best, l, bit_best)
+        moved += 1
+        if g(m, s + G_RESULT) != 0 { return moved }
+    }
+    moved
+}
+
+pub fn has_piece(m: [i32], s: i32, l: i32, bit: i32) -> bool {
+    if bit == M_PRESENCE {
+        let p: i32 = g(m, s + G_ACTOR)
+        p >= 0 && g(m, la(s, l) + L_P + p) > 0
+    } else { count(m, la(s, l), bit) > 0 }
+}
+
+/// Whether a piece may cross from one land into the next.
+priv fn can_enter(m: [i32], s: i32, from: i32, to: i32, bit: i32) -> bool {
+    if g(m, la(s, from) + L_ISO) > 0 || g(m, la(s, to) + L_ISO) > 0 { return bit == M_PRESENCE && lt(m, to, LT_TERRAIN) != TR_OCEAN }
+    if lt(m, to, LT_TERRAIN) == TR_OCEAN {
+        if bit == M_PRESENCE { return spirit_trait(m, hi(0, g(m, s + G_ACTOR)), T_OCEAN) > 0 }
+        return ocean_live(m, s, to) && (bit & M_INV != 0 || bit == M_D)
+    }
+    if bit == M_PRESENCE { return presence_ok(m, hi(0, g(m, s + G_ACTOR)), to) }
+    true
+}
+
+/// An ocean only takes pieces while a spirit of the ocean has presence on that board.
+pub fn ocean_live(m: [i32], s: i32, ocean: i32) -> bool {
+    for p in 0..g(m, C_PLAYERS) {
+        if spirit_trait(m, p, T_OCEAN) > 0 {
+            for l in 0..g(m, C_LANDS) {
+                if lt(m, l, LT_BOARD) == lt(m, ocean, LT_BOARD) && g(m, la(s, l) + L_P + p) > 0 { return true }
+            }
+        }
+    }
+    false
+}
+
+/// Lands where a spirit's own rules allow its presence.
+pub fn presence_ok(m: [i32], p: i32, l: i32) -> bool {
+    let only: i32 = spirit_trait(m, p, T_ONLYIN)
+    let bits: i32 = land_bits(m, l)
+    if spirit_trait(m, p, T_OCEAN) > 0 { return bits & (TR_COAST | TR_OCEAN) != 0 }
+    if bits & TR_OCEAN != 0 { return false }
+    only == 0 || only & bits != 0
+}
+
+/// Terrain plus coastal/inland bits.
+pub fn land_bits(m: [i32], l: i32) -> i32 {
+    let t: i32 = lt(m, l, LT_TERRAIN)
+    if t == TR_OCEAN { t } else if lt(m, l, LT_COASTAL) > 0 { t | TR_COAST } else { t | TR_INLAND }
+}
+
+/// Change in island value if one piece moved. The piece is put back before returning.
+priv fn move_gain(mut m: [i32], s: i32, from: i32, to: i32, bit: i32, from_value: i32) -> i32 {
+    if lt(m, to, LT_TERRAIN) == TR_OCEAN {
+        return match bit {
+            1 => 150,
+            2 => 420,
+            4 => 760,
+            8 => -500,
+            _ => 0,
+        }
+    }
+    let before: i32 = from_value + land_value(m, s, to)
+    let a: i32 = la(s, from)
+    let b: i32 = la(s, to)
+    let f: i32 = if bit == M_E { L_E } else if bit == M_T { L_T } else if bit == M_C { L_C } else if bit == M_D { L_D } else if bit == M_PRESENCE { L_P + hi(0, g(m, s + G_ACTOR)) } else { token_field(bit) }
+    // Approximates with the undamaged slot, which may go to -1 and back inside this call.
+    inc(mut m, a + f, -1)
+    inc(mut m, b + f, 1)
+    let after: i32 = land_value(m, s, from) + land_value(m, s, to)
+    inc(mut m, a + f, 1)
+    inc(mut m, b + f, -1)
+    after - before
+}

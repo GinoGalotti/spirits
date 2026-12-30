@@ -1,0 +1,5 @@
+[
+{"id":"thin-soil","name":"Thin soil","about":"Homebrew: one Ravage damage is enough to blight, but every board starts with vitality.","rules":{"blight-threshold":1},"setup":["vitality@inland","vitality@blight"],"hooks":{}},
+{"id":"restless-herds","name":"Restless herds","about":"Homebrew: every Explore, beasts bite in one land per board, and invaders hit harder.","rules":{"explorer-damage":2},"setup":["beasts@jungle"],"hooks":{"after-explore":"boards { if beasts { damage 1 per beasts; fear 1 } }"}},
+{"id":"second-wave","name":"Crowded shores","about":"Homebrew: an extra town on each coast at setup, one more card play for everyone.","rules":{"play-bonus":1},"setup":["t@#1","t@#3"],"hooks":{}}
+]

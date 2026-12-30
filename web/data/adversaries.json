@@ -1,0 +1,59 @@
+[
+{"id":"none","name":"No adversary","base":0,"escalation":"","levels":[]},
+{"id":"prussia","name":"Brandenburg-Prussia","base":1,"escalate":"land-rush","levels":[
+ {"name":"Fast Start","difficulty":2,"fear":[3,3,3],"setup":["t@#3"]},
+ {"name":"Surge of Colonists","difficulty":4,"fear":[3,3,3],"deck":"111-3-2222-3333"},
+ {"name":"Efficient","difficulty":6,"fear":[3,4,3],"deck":"11-3-2222-3333"},
+ {"name":"Aggressive Timetable","difficulty":7,"fear":[4,4,3],"deck":"11-3-222-3333"},
+ {"name":"Ruthlessly Efficient","difficulty":9,"fear":[4,4,3],"deck":"1-3-222-3333"},
+ {"name":"Terrifyingly Efficient","difficulty":10,"fear":[4,4,4],"deck":"3-222-3333"}]},
+{"id":"england","name":"England","base":1,"escalate":"building-boom","loss":"buildings-in-land","lossAt":7,"levels":[
+ {"name":"Indentured Servants Earn Land","difficulty":3,"fear":[3,4,3],"rules":{"build-near-buildings":2}},
+ {"name":"Criminals and Malcontents","difficulty":4,"fear":[4,4,3],"setup":["c@#1","t@#2"]},
+ {"name":"High Immigration I","difficulty":6,"fear":[4,5,4],"rules":{"high-immigration":1}},
+ {"name":"High Immigration (full)","difficulty":7,"fear":[4,5,5],"rules":{"high-immigration":2}},
+ {"name":"Local Autonomy","difficulty":9,"fear":[4,5,5],"rules":{"building-health":1}},
+ {"name":"Independent Resolve","difficulty":11,"fear":[4,5,4],"rules":{"independent-resolve":1}}]},
+{"id":"sweden","name":"Sweden","base":1,"escalate":"swayed","levels":[
+ {"name":"Heavy Mining","difficulty":2,"fear":[3,3,3],"rules":{"heavy-mining":6}},
+ {"name":"Population Pressure at Home","difficulty":3,"fear":[3,4,3],"setup":["c@#4"]},
+ {"name":"Fine Steel for Tools and Guns","difficulty":5,"fear":[3,4,3],"rules":{"town-damage":3,"city-damage":5}},
+ {"name":"Royal Backing","difficulty":6,"fear":[3,4,4],"rules":{"royal-backing":1}},
+ {"name":"Mining Rush","difficulty":7,"fear":[4,4,4],"rules":{"mining-rush":1}},
+ {"name":"Prospecting Outpost","difficulty":8,"fear":[4,4,5],"setup":["t@#8","blight@#8"]}]},
+{"id":"france","name":"France (Plantation Colony)","base":2,"escalate":"cash-crops","loss":"towns-on-island","lossAt":7,"levels":[
+ {"name":"Frontier Explorers","difficulty":3,"fear":[3,3,3],"rules":{"frontier-explorers":1}},
+ {"name":"Slave Labor","difficulty":5,"fear":[3,4,3],"rules":{"explorers-become-towns":1},"note":"The Slave Rebellion event is not modelled (events are off)."},
+ {"name":"Early Plantation","difficulty":7,"fear":[4,4,3],"setup":["t@no-town","t@#1"]},
+ {"name":"Triangle Trade","difficulty":8,"fear":[4,4,4],"rules":{"triangle-trade":1}},
+ {"name":"Slow-Healing Ecosystem","difficulty":9,"fear":[4,5,4],"rules":{"slow-healing":3}},
+ {"name":"Persistent Explorers","difficulty":10,"fear":[4,5,5],"rules":{"persistent-explorers":1}}]},
+{"id":"habsburg-livestock","name":"Habsburg Monarchy (Livestock Colony)","base":2,"escalate":"seek-prime-territory","loss":"heavy-blight","lossAt":1,"levels":[
+ {"name":"Migratory Herders","difficulty":3,"fear":[3,4,3],"rules":{"migratory-herders":1}},
+ {"name":"More Rural Than Urban","difficulty":5,"fear":[4,5,2],"rules":{"rural":1},"setup":["t@#2","t@no-icon"]},
+ {"name":"Fast Spread","difficulty":6,"fear":[4,5,3],"deck":"11-2222-33333"},
+ {"name":"Herds Thrive in Verdant Lands","difficulty":8,"fear":[4,5,3],"rules":{"durable-towns":1}},
+ {"name":"Wave of Immigration","difficulty":9,"fear":[4,6,3],"rules":{"wave":5}},
+ {"name":"Far-Flung Herds","difficulty":10,"fear":[5,6,3],"rules":{"far-flung-herds":2}}]},
+{"id":"russia","name":"Russia","base":1,"escalate":"stalk-the-predators","loss":"beasts-lost","lossAt":1,"levels":[
+ {"name":"Hunters Bring Home Shell and Hide","difficulty":3,"fear":[3,3,4],"rules":{"explorer-damage":2,"hunters":1},"setup":["beasts@no-building","e@no-building"]},
+ {"name":"A Sense for Impending Disaster","difficulty":4,"fear":[4,3,4],"rules":{"wary-explorers":1}},
+ {"name":"Competition Among Hunters","difficulty":6,"fear":[4,4,3],"rules":{"competition":1}},
+ {"name":"Accelerated Exploitation","difficulty":7,"fear":[4,4,4],"deck":"111-2-3-2-3-2-3-2-33"},
+ {"name":"Entrench in the Face of Fear","difficulty":9,"fear":[4,5,4],"rules":{"entrench":1}},
+ {"name":"Pressure for Fast Profit","difficulty":11,"fear":[5,5,4],"rules":{"fast-profit":1}}]},
+{"id":"scotland","name":"Scotland","base":1,"escalate":"ports-sprawl","loss":"coastal-cities","lossAt":2,"levels":[
+ {"name":"Trading Port","difficulty":3,"fear":[3,4,3],"rules":{"trading-port":1}},
+ {"name":"Seize Opportunity","difficulty":4,"fear":[4,4,3],"setup":["c@#2"],"deck":"11-22-1-C2-33333"},
+ {"name":"Chart the Coastline","difficulty":6,"fear":[4,5,4],"rules":{"chart-the-coastline":1}},
+ {"name":"Ambition of a Minor Nation","difficulty":7,"fear":[5,5,4],"deck":"11-22-3-C2-3333"},
+ {"name":"Runoff and Bilgewater","difficulty":8,"fear":[5,6,4],"rules":{"runoff":1}},
+ {"name":"Exports Fuel Inward Growth","difficulty":10,"fear":[6,6,4],"rules":{"exports":1}}]},
+{"id":"habsburg-mining","name":"Habsburg Mining Expedition","base":1,"escalate":"mining-tunnels","loss":"stripped-land","lossAt":8,"levels":[
+ {"name":"Avarice Rewarded","difficulty":3,"fear":[3,3,3],"rules":{"mining":1}},
+ {"name":"Miners Come From Far and Wide","difficulty":4,"fear":[3,3,4],"setup":["e@each-no-dahan","disease@t-icon","c@t-icon"]},
+ {"name":"Mining Boom I","difficulty":5,"fear":[3,4,4],"rules":{"mining-boom":1}},
+ {"name":"Untapped Salt Deposits","difficulty":7,"fear":[4,4,4],"deck":"111-2S22-33333"},
+ {"name":"Mining Boom II","difficulty":9,"fear":[4,5,4],"rules":{"mining-boom":2}},
+ {"name":"The Empire Ascendant","difficulty":10,"fear":[4,5,4],"rules":{"empire-ascendant":1}}]}
+]

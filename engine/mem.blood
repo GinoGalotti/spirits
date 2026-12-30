@@ -1,0 +1,265 @@
+/// Memory layout shared with web/js/compile.js.
+///
+/// The host hands the engine one `[i32]`. Tables come first (written by JS), then the live state,
+/// then scratch states for lookahead, then decks, card slots, statistics and the replay log.
+/// Every state is one contiguous block, so a lookahead copy is a single block copy.
+namespace si
+
+// ── config header ──
+pub const C_PLAYERS: i32 = 0
+pub const C_LANDS: i32 = 1
+pub const C_STATE: i32 = 2
+pub const C_SIZE: i32 = 3
+pub const C_LANDTAB: i32 = 4
+pub const C_DIST: i32 = 5
+pub const C_CARDS: i32 = 6
+pub const C_NCARDS: i32 = 7
+pub const C_FX: i32 = 8
+pub const C_SPIRITS: i32 = 9
+pub const C_RULES: i32 = 10
+pub const C_WEIGHTS: i32 = 11
+pub const C_FEARTAB: i32 = 12
+pub const C_NFEAR: i32 = 13
+pub const C_BLIGHTTAB: i32 = 14
+pub const C_NBLIGHT: i32 = 15
+pub const C_ORDER: i32 = 16
+pub const C_NORDER: i32 = 17
+pub const C_MINORS: i32 = 18
+pub const C_NMINORS: i32 = 19
+pub const C_MAJORS: i32 = 20
+pub const C_NMAJORS: i32 = 21
+pub const C_SLOTS: i32 = 22
+pub const C_DECKS: i32 = 23
+pub const C_STATS: i32 = 24
+pub const C_CSTATS: i32 = 25
+pub const C_LOG: i32 = 26
+pub const C_LOGCAP: i32 = 27
+pub const C_LOGLEN: i32 = 28
+pub const C_RNG: i32 = 29
+pub const C_SETUP: i32 = 30
+pub const C_NSETUP: i32 = 31
+pub const C_FEARDIV: i32 = 32
+pub const C_WORK: i32 = 36
+pub const C_LOGON: i32 = 37
+
+// ── state globals ──
+pub const G_TURN: i32 = 0
+pub const G_FEAR: i32 = 1
+pub const G_EARNED: i32 = 2
+pub const G_FDRAWN: i32 = 3
+pub const G_TERROR: i32 = 4
+pub const G_POOL: i32 = 5
+pub const G_BLIGHTED: i32 = 6
+pub const G_RESULT: i32 = 7
+pub const G_REASON: i32 = 8
+pub const G_BONUS: i32 = 9
+pub const G_ACTOR: i32 = 10
+pub const G_REAL: i32 = 11
+pub const G_DPOS: i32 = 12
+pub const G_RAV: i32 = 13
+pub const G_BLD: i32 = 16
+pub const G_EXP: i32 = 19
+pub const G_XTRA: i32 = 20
+pub const G_COUNT: i32 = 21
+pub const G_HELD: i32 = 22
+pub const G_KE: i32 = 23
+pub const G_KT: i32 = 24
+pub const G_KC: i32 = 25
+pub const G_KD: i32 = 26
+pub const G_NOHEAL: i32 = 27
+pub const G_PHASE: i32 = 28
+pub const G_BCARD: i32 = 29
+pub const G_DMGMOD: i32 = 30
+pub const G_DREAM: i32 = 31
+pub const G_KILLS: i32 = 32
+pub const G_FEARALL: i32 = 33
+pub const G_BLIGHTS: i32 = 34
+pub const G_DMGUP: i32 = 35
+pub const G_TARGETP: i32 = 36
+pub const G_SKIPEXP: i32 = 37
+pub const G_SKIPBLD: i32 = 38
+pub const G_SAFEDAHAN: i32 = 39
+pub const G_REPEAT: i32 = 40
+pub const G_ORIGIN: i32 = 41
+pub const G_FEARCARDS: i32 = 42
+pub const G_RAVBLIGHT: i32 = 43
+pub const G_PUSHED: i32 = 44
+pub const G_ALWAYS: i32 = 45
+pub const G_SIZE: i32 = 48
+
+// ── player block ──
+pub const PLAYERS: i32 = 48
+pub const PS: i32 = 40
+pub const P_ENERGY: i32 = 0
+pub const P_REVE: i32 = 1
+pub const P_REVP: i32 = 2
+pub const P_LOST: i32 = 3
+pub const P_PLAYS: i32 = 4
+pub const P_RANGE: i32 = 5
+pub const P_DMG: i32 = 6
+pub const P_FAST: i32 = 7
+pub const P_REPEAT: i32 = 8
+pub const P_REPMAX: i32 = 9
+pub const P_RECLAIM: i32 = 10
+pub const P_EL: i32 = 11
+pub const P_INCARNA: i32 = 19
+pub const P_EMPOWER: i32 = 20
+pub const P_RES: i32 = 21
+pub const P_MARK: i32 = 22
+pub const P_NOGROW: i32 = 23
+pub const P_USED: i32 = 24
+pub const P_DRAIN: i32 = 25
+pub const P_LIMIT: i32 = 26
+pub const P_ONCE: i32 = 27
+
+// ── land block ──
+pub const LANDS: i32 = 208
+pub const LS: i32 = 48
+pub const L_E: i32 = 0
+pub const L_T: i32 = 1
+pub const L_C: i32 = 5
+pub const L_D: i32 = 10
+pub const L_BLIGHT: i32 = 16
+pub const L_BEASTS: i32 = 17
+pub const L_DISEASE: i32 = 18
+pub const L_WILDS: i32 = 19
+pub const L_BADLANDS: i32 = 20
+pub const L_VITALITY: i32 = 21
+pub const L_SE: i32 = 22
+pub const L_ST: i32 = 23
+pub const L_SC: i32 = 24
+pub const L_P: i32 = 25
+pub const L_DEFEND: i32 = 29
+pub const L_SKIPR: i32 = 30
+pub const L_SKIPB: i32 = 31
+pub const L_SKIPX: i32 = 32
+pub const L_ISO: i32 = 33
+pub const L_SAFED: i32 = 34
+pub const L_DHP: i32 = 35
+pub const L_OUT: i32 = 36
+pub const L_NOHEAL: i32 = 37
+pub const L_NOBLIGHT: i32 = 38
+pub const L_HPMOD: i32 = 39
+pub const L_RETAL: i32 = 40
+pub const L_SKIPANY: i32 = 41
+pub const L_BADUSED: i32 = 42
+pub const L_FIRST: i32 = 43
+pub const L_QUAKE: i32 = 44
+pub const L_GATE: i32 = 45
+pub const L_GUARD: i32 = 46
+
+// ── static land table ──
+pub const LT: i32 = 16
+pub const LT_TERRAIN: i32 = 0
+pub const LT_COASTAL: i32 = 1
+pub const LT_BOARD: i32 = 2
+pub const LT_NUM: i32 = 3
+pub const LT_NADJ: i32 = 4
+pub const LT_ADJ: i32 = 5
+
+@inline
+pub fn g(m: [i32], i: i32) -> i32 { m[i.to_u64()] }
+
+@inline
+pub fn put(mut m: [i32], i: i32, v: i32) { m[i.to_u64()] = v }
+
+@inline
+pub fn inc(mut m: [i32], i: i32, v: i32) { m[i.to_u64()] += v }
+
+@inline
+pub fn lo(a: i32, b: i32) -> i32 { if a < b { a } else { b } }
+
+@inline
+pub fn hi(a: i32, b: i32) -> i32 { if a > b { a } else { b } }
+
+/// Address of land `l` in state `s`.
+@inline
+pub fn la(s: i32, l: i32) -> i32 { s + LANDS + l * LS }
+
+/// Address of player `p` in state `s`.
+@inline
+pub fn pa(s: i32, p: i32) -> i32 { s + PLAYERS + p * PS }
+
+/// Static facts about a land.
+@inline
+pub fn lt(m: [i32], l: i32, f: i32) -> i32 { g(m, g(m, C_LANDTAB) + l * LT + f) }
+
+@inline
+pub fn dist(m: [i32], a: i32, b: i32) -> i32 { g(m, g(m, C_DIST) + a * g(m, C_LANDS) + b) }
+
+@inline
+pub fn rule(m: [i32], r: i32) -> i32 { g(m, g(m, C_RULES) + r) }
+
+@inline
+pub fn weight(m: [i32], w: i32) -> i32 { g(m, g(m, C_WEIGHTS) + w) }
+
+/// Copies state `from` over state `to`, marking the copy as a lookahead.
+pub fn fork_state(mut m: [i32], from: i32, to: i32) {
+    let n: i32 = g(m, C_SIZE)
+    for i in 0..n { m[(to + i).to_u64()] = m[(from + i).to_u64()] }
+    put(mut m, to + G_REAL, 0)
+}
+
+/// Copies a state back, keeping the destination's real/lookahead mark.
+pub fn copy_back(mut m: [i32], from: i32, to: i32) {
+    let real: i32 = g(m, to + G_REAL)
+    fork_state(mut m, from, to)
+    put(mut m, to + G_REAL, real)
+}
+
+/// Uniform number in `0..n` from the game's own generator, so a seed always replays the same game.
+@overflow(wrap)
+pub fn rnd(mut m: [i32], n: i32) -> i32 {
+    let x: i32 = g(m, C_RNG)
+    x = x ^ (x << 13)
+    x = x ^ ((x >> 17) & 32767)
+    x = x ^ (x << 5)
+    put(mut m, C_RNG, x)
+    ((x >> 3) & 0x0fffffff) % n
+}
+
+pub fn shuffle(mut m: [i32], at: i32, n: i32) {
+    let i: i32 = n - 1
+    while i > 0 {
+        let j: i32 = rnd(mut m, i + 1)
+        let t: i32 = g(m, at + i)
+        let u: i32 = g(m, at + j)
+        put(mut m, at + i, u)
+        put(mut m, at + j, t)
+        i -= 1
+    }
+}
+
+/// Appends one replay record. Only the real state logs, and only when a replay was asked for.
+pub fn note(mut m: [i32], s: i32, code: i32, a: i32, b: i32, c: i32) {
+    if g(m, s + G_REAL) == 1 && g(m, C_LOGON) == 1 {
+        let n: i32 = g(m, C_LOGLEN)
+        if n + 4 < g(m, C_LOGCAP) {
+            let at: i32 = g(m, C_LOG) + n
+            put(mut m, at, code)
+            put(mut m, at + 1, a)
+            put(mut m, at + 2, b)
+            put(mut m, at + 3, c)
+            put(mut m, C_LOGLEN, n + 4)
+        }
+    }
+}
+
+/// Appends a full copy of the state to the replay log (record 99).
+pub fn snapshot(mut m: [i32], s: i32, tag: i32) {
+    if g(m, s + G_REAL) == 1 && g(m, C_LOGON) == 1 {
+        let n: i32 = g(m, C_LOGLEN)
+        let size: i32 = g(m, C_SIZE)
+        if n + size + 4 < g(m, C_LOGCAP) {
+            note(mut m, s, 99, tag, size, 0)
+            let at: i32 = g(m, C_LOG) + n + 4
+            for i in 0..size { m[(at + i).to_u64()] = m[(s + i).to_u64()] }
+            put(mut m, C_LOGLEN, n + 4 + size)
+        }
+    }
+}
+
+
+/// A literal range counts in u64; this keeps loop variables i32 like every other address.
+@inline
+pub fn upto(n: i32) -> i32 { n }
