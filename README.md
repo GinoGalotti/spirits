@@ -34,4 +34,6 @@ npm run survey -- 100 none aspects                 # or: spirits, adversaries
 - Spirits' starting positions were written from memory. Everything else came from community data and card pictures.
 - Aspects marked "rough" leave out part of the printed effect.
 
+What is pending and what comes next: [docs/next-steps.md](docs/next-steps.md).
+
 Fan-made. Spirit Island is by R. Eric Reuss, published by Greater Than Games. No card text or art is included.
