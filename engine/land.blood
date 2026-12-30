@@ -121,7 +121,7 @@ pub fn trait_here(m: [i32], s: i32, l: i32, t: i32) -> i32 {
 /// True when the land counts as a sacred site for spirit `p`.
 pub fn sacred(m: [i32], s: i32, l: i32, p: i32) -> bool {
     let n: i32 = g(m, la(s, l) + L_P + p)
-    n >= 2 || n == 1 && spirit_trait(m, p, T_SACREDIN) & lt(m, l, LT_TERRAIN) != 0
+    n >= 2 || n == 1 && (spirit_trait(m, p, T_SACREDIN) & lt(m, l, LT_TERRAIN) != 0 || spirit_trait(m, p, T_GATHERING) > 0 && dahan(m, la(s, l)) >= 4)
 }
 
 /// Destroys one presence of spirit `p` in land `l`.
@@ -132,6 +132,7 @@ pub fn lose_presence(mut m: [i32], s: i32, l: i32, p: i32) {
     inc(mut m, pa(s, p) + P_LOST, 1)
     note(mut m, s, 14, l, p, 0)
     if spirit_trait(m, p, T_PLAGUEDEATH) > 0 { inc(mut m, la(s, l) + L_DISEASE, 1) }
+    if spirit_trait(m, p, T_MADNESS) > 0 && invaders(m, la(s, l)) > 0 { add_fear(mut m, s, 1) }
     let boom: i32 = spirit_trait(m, p, T_COLLAPSE)
     if boom > 0 {
         hurt(mut m, s, l, boom, M_INV)
@@ -257,6 +258,16 @@ pub fn destroy_invader(mut m: [i32], s: i32, l: i32, kind: i32) -> bool {
         return true
     }
     if !take_invader(mut m, a, kind) { return false }
+    if kind > 0 && g(m, s + G_ACTOR) >= 0 && spirit_trait(m, g(m, s + G_ACTOR), T_TRANSFORM) > 0 {
+        // "Transform rather than consume": smaller invaders walk away instead.
+        add_fear(mut m, s, kind)
+        inc(mut m, s + G_KILLS, 1)
+        if kind == 2 { inc(mut m, a + L_T, 1) }
+        inc(mut m, a, 3 - kind)
+        if kind == 2 { shove(mut m, s, l, M_T, 1, true) }
+        shove(mut m, s, l, M_E, 3 - kind, true)
+        return true
+    }
     inc(mut m, s + G_KE + kind, 1)
     inc(mut m, s + G_KILLS, 1)
     note(mut m, s, 12, l, kind, 0)

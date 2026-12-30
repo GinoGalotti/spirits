@@ -48,7 +48,8 @@
     "near-wilds": 27,
     "around-blight": 28,
     quake: 29,
-    "near-beasts": 30
+    "near-beasts": 30,
+    track: 31
   };
   ELEMENTS.forEach((e, i) => {
     PER[e] = 100 + i;
@@ -96,15 +97,15 @@
         }
         return { op: "if", cond: parseCond(cond), yes, no };
       }
-      if (head === "choose") {
-        if (tk[i++] !== "{") throw new FxError("choose needs { a | b }");
+      if (head === "choose" || head === "random") {
+        if (tk[i++] !== "{") throw new FxError(`${head} needs { a | b }`);
         const options = [];
         for (; ; ) {
           options.push(statements("|", "}"));
           if (tk[i++] === "}") break;
         }
-        if (options.length > 5) throw new FxError("choose takes at most five options");
-        return { op: "choose", options };
+        if (options.length > 5) throw new FxError(`${head} takes at most five options`);
+        return { op: "choose", random: head === "random", options };
       }
       if (head in SCOPES) {
         let times = 1;
@@ -133,7 +134,8 @@
     origin: 6,
     boards: 7,
     "at-incarna": 8,
-    players: 3
+    players: 3,
+    me: 9
   };
   function pieces(word) {
     let mask = 0;
@@ -420,7 +422,7 @@
       if (node.op === "choose") {
         const parts = node.options.map((o) => many(o, inLand));
         const lens = parts.map((p) => p.length);
-        const r = row(62, parts.length, lens[0] || 0, lens[1] || 0, lens[2] || 0, lens[3] || 0, lens[4] || 0, lens.reduce((a, b) => a + b, 0));
+        const r = row(node.random ? 67 : 62, parts.length, lens[0] || 0, lens[1] || 0, lens[2] || 0, lens[3] || 0, lens[4] || 0, lens.reduce((a, b) => a + b, 0));
         return [r, ...parts.flat()];
       }
       if (node.op === "scope") {
@@ -521,7 +523,7 @@
     "sacred-in": [0, "One presence is a sacred site in this terrain", "terrain"],
     "sacred-defend": [1, "Defend at each sacred site"],
     quick: [2, "One slow power is fast per this many air"],
-    "dahan-range": [3, "Pay 1 energy to reach any land with Dahan"],
+    "dahan-range": [3, "Pay 1 energy to reach any land with Dahan (2 = ignore range once per turn)"],
     "with-dahan": [4, "Presence travels with Dahan"],
     "with-beasts": [5, "Presence travels with beasts"],
     sworn: [6, "Loses presence when ravage kills Dahan"],
@@ -553,9 +555,16 @@
     cool: [36, "Energy for gaining cards without fire"],
     "sacred-badlands": [37, "Sacred sites count as badlands"],
     peaks: [40, "+1 range from three presence"],
-    predator: [41, "Can swap presence for beasts"],
+    predator: [41, "Can swap presence for beasts (2 = beasts are free)"],
     "presence-defend": [42, "Defend per presence"],
-    "half-energy": [43, "Track energy is halved"],
+    "half-energy": [43, "Track energy is halved (2 = energy doubled, card plays halved)"],
+    anchor: [12, "Extra ravage damage needed to blight sacred sites"],
+    gathering: [32, "Lands with four Dahan are sacred sites with Defend 1"],
+    madness: [33, "Arriving presence brings strife; destroyed presence gives fear"],
+    transform: [34, "Destroyed towns and cities shrink and leave instead"],
+    "dark-fire": [38, "Moon and fire count as each other"],
+    "beast-range": [39, "+1 range to lands with beasts"],
+    lair: [45, "Explorers ignored in ravage at the Incarna"],
     drift: [44, "Free presence steps each phase"],
     reach: [46, "Extra range on every power"],
     heat: [-46, "Invaders at sacred sites have -1 health"],
@@ -710,9 +719,9 @@
       const last = (f) => state.filter(f).at(-1);
       const first = (f) => state.filter(f)[0];
       if (w[0] === "#") return state.find((x) => x.l.num === +w.slice(1));
-      const m = w.match(/^(jungle|mountain|sands|wetland)(-low)?$/);
+      const m = w.match(/^((?:jungle|mountain|sands|wetland)(?:\/(?:jungle|mountain|sands|wetland))*)(-low)?$/);
       if (m) {
-        const f = (x) => TERR[x.l.terrain] === TERRAIN[m[1]];
+        const f = (x) => m[1].split("/").some((k) => TERR[x.l.terrain] === TERRAIN[k]);
         return m[2] ? first(f) : last(f);
       }
       const byDahan = [...state].sort((x, y) => at.dahan(y) - at.dahan(x) || y.l.num - x.l.num);
@@ -753,9 +762,9 @@
     const drop = (spec, player) => {
       const m = spec.trim().match(/^(?:(\d+) )?([a-z]*)\s*@(.+)$/i) || spec.trim().match(/^(\d+)()@(.+)$/);
       if (!m) {
-        const r = spec.trim().match(/^resource (\d+)$/);
+        const r = spec.trim().match(/^(resource|lost) (\d+)$/);
         if (r && player >= 0) {
-          put.player(player, P.RES, +r[1]);
+          put.player(player, r[1] === "lost" ? P.LOST : P.RES, +r[2]);
           return;
         }
         throw new FxError(`cannot read setup "${spec}"`);
@@ -794,6 +803,14 @@
       for (const [k, v] of Object.entries(lv.hooks || {})) out.hooks[k] = out.hooks[k] ? `${out.hooks[k]}; ${v}` : v;
     }
     return out;
+  }
+  function growthCost(text) {
+    let have = 0, need = 0;
+    for (const [op, n] of compileFx(text, { land: false })) if (op === 14) {
+      have += n;
+      need = Math.max(need, -have);
+    }
+    return need;
   }
   function compileGame(cfg, data, opts = {}) {
     const { spirits, boards: names, level = 0 } = cfg;
@@ -876,7 +893,7 @@
     const extras = [];
     const later = [];
     const spiritRows = spirits.map((s, p) => guard(s.name, () => {
-      const growth = s.growth.map((g) => ({ pick: g.pick, options: g.options.map((o) => add(compileFx(o, { land: false }))) }));
+      const growth = s.growth.map((g) => ({ pick: g.pick, options: g.options.map((o) => [...add(compileFx(o, { land: false })), growthCost(o)]) }));
       const tracks = ["energy", "plays"].map((k) => s[k].map(parseNode).map((nd) => {
         const fx = nd.fx.length ? add(compileFx(nd.fx.join("; "), { land: false })) : [0, 0];
         const main = nd.value !== null ? nd.value : nd.plus ? 100 + nd.plus : 0;
@@ -905,7 +922,7 @@
     };
     const spiritWords = spiritRows.flatMap(({ s, traits }, p) => {
       const { growth, tracks, hand } = later[p];
-      const gAt = pushWords(growth.flatMap((g) => [g.pick, g.options.length, ...g.options.flatMap(([a, l]) => [a, l, 0])]));
+      const gAt = pushWords(growth.flatMap((g) => [g.pick, g.options.length, ...g.options.flat()]));
       const eAt = pushWords(tracks[0].flat());
       const cAt = pushWords(tracks[1].flat());
       const hAt = pushWords(hand);

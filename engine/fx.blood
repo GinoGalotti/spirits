@@ -4,6 +4,14 @@ namespace si
 
 pub const W8: i32 = 8
 
+/// The highest number uncovered on a spirit's energy track.
+priv fn shown_energy(m: [i32], s: i32, p: i32) -> i32 {
+    let at: i32 = g(m, C_FX) + spirit_field(m, p, SP_TRACKE)
+    let best: i32 = 0
+    for k in 0..g(m, pa(s, p) + P_REVE) { if g(m, at + k * 6) < 100 { best = hi(best, g(m, at + k * 6)) } }
+    best
+}
+
 /// Counts whatever an amount scales with ("per dahan", "per 2 water", ...).
 pub fn per_count(m: [i32], s: i32, l: i32, per: i32) -> i32 {
     let a: i32 = la(s, l)
@@ -39,6 +47,7 @@ pub fn per_count(m: [i32], s: i32, l: i32, per: i32) -> i32 {
         27 => g(m, a + L_WILDS) + near_count(m, s, l, M_WILDS),
         28 => near_count(m, s, l, M_BLIGHT),
         29 => g(m, a + L_QUAKE),
+        31 => shown_energy(m, s, p),
         30 => near_count(m, s, l, M_BEASTS) + g(m, a + L_BEASTS),
         _ => 0,
     }
@@ -85,8 +94,10 @@ pub fn amount(m: [i32], s: i32, l: i32, i: i32) -> i32 {
 /// Element condition: two words of four packed 4-bit counts, order sun moon fire air water earth plant animal.
 pub fn has_elements(m: [i32], s: i32, p: i32, low: i32, high: i32) -> bool {
     let base: i32 = pa(s, p) + P_EL
+    let both: bool = spirit_trait(m, p, T_DARKFIRE) > 0
+    if both && g(m, base + 1) + g(m, base + 2) < ((low >> 4) & 15) + ((low >> 8) & 15) { return false }
     for k in 0..upto(4) {
-        if g(m, base + k) < (low >> (k * 4)) & 15 { return false }
+        if (!both || k == 0 || k == 3) && g(m, base + k) < (low >> (k * 4)) & 15 { return false }
         if g(m, base + 4 + k) < (high >> (k * 4)) & 15 { return false }
     }
     true
@@ -154,6 +165,13 @@ pub fn run_fx(mut m: [i32], s: i32, l: i32, at: i32, n: i32, depth: i32) {
         } else if op == 62 {
             choose(mut m, s, l, at + k, depth)
             k += 1 + len
+        } else if op == 67 {
+            // A lookahead cannot see the roll, so it assumes the first branch.
+            let pick: i32 = if g(m, s + G_REAL) == 1 { rnd(mut m, g(m, i + 1)) } else { 0 }
+            let from: i32 = at + k + 1
+            for b in 0..pick { from += g(m, i + 2 + b) }
+            run_fx(mut m, s, l, from, g(m, i + 2 + pick), depth)
+            k += 1 + len
         } else if op == 63 {
             scope_fx(mut m, s, l, at + k, depth)
             k += 1 + len
@@ -203,6 +221,16 @@ priv fn scope_fx(mut m: [i32], s: i32, l: i32, at: i32, depth: i32) {
     if kind == 8 {
         let at_incarna: i32 = g(m, pa(s, p) + P_INCARNA)
         if at_incarna >= 0 { run_fx(mut m, s, at_incarna, body, len, depth) }
+        return
+    }
+    if kind == 9 {
+        // The user of a gift shares it, unless they already are its target.
+        let me: i32 = g(m, s + G_ACTOR)
+        if me >= 0 && me != p {
+            put(mut m, s + G_TARGETP, me)
+            run_fx(mut m, s, l, body, len, depth)
+            put(mut m, s + G_TARGETP, p)
+        }
         return
     }
     if kind == 6 {

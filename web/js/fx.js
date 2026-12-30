@@ -17,7 +17,7 @@ const PER = {
   dahan: 1, blight: 2, beasts: 3, disease: 4, wilds: 5, badlands: 6, strife: 7, presence: 8,
   'all-presence': 9, buildings: 10, inv: 11, explorer: 12, terror: 13, 'near-sacred': 14, kills: 15,
   tokens: 16, 'near-presence': 17, 'near-blight': 18, lost: 19, cards: 20, players: 21, town: 22,
-  city: 23, types: 24, resource: 25, pushed: 26, 'near-wilds': 27, 'around-blight': 28, quake: 29, 'near-beasts': 30,
+  city: 23, types: 24, resource: 25, pushed: 26, 'near-wilds': 27, 'around-blight': 28, quake: 29, 'near-beasts': 30, track: 31,
 };
 ELEMENTS.forEach((e, i) => { PER[e] = 100 + i; });
 const PER_WORDS = {
@@ -25,7 +25,7 @@ const PER_WORDS = {
   kills: 'Invader destroyed', tokens: 'spirit token', 'near-presence': 'adjacent land with your Presence', 'near-blight': 'Blight in or next to the land',
   lost: 'destroyed Presence', cards: 'card they played', players: 'player', types: 'kind of Invader present', resource: 'marker', pushed: 'Invader pushed',
   'near-wilds': 'Wilds in or next to the land', 'around-blight': 'Blight in adjacent lands', 'near-beasts': 'Beasts in or next to the land', 'all-presence': 'Presence',
-  town: 'Town', city: 'City', presence: 'Presence of yours there',
+  track: 'point of the highest number showing on your Energy track', town: 'Town', city: 'City', presence: 'Presence of yours there',
 };
 
 export class FxError extends Error {}
@@ -64,15 +64,15 @@ export function parse(src) {
       if (tk[i] === 'else') { i++; no = block(); }
       return { op: 'if', cond: parseCond(cond), yes, no };
     }
-    if (head === 'choose') {
-      if (tk[i++] !== '{') throw new FxError('choose needs { a | b }');
+    if (head === 'choose' || head === 'random') {
+      if (tk[i++] !== '{') throw new FxError(`${head} needs { a | b }`);
       const options = [];
       for (;;) {
         options.push(statements('|', '}'));
         if (tk[i++] === '}') break;
       }
-      if (options.length > 5) throw new FxError('choose takes at most five options');
-      return { op: 'choose', options };
+      if (options.length > 5) throw new FxError(`${head} takes at most five options`);
+      return { op: 'choose', random: head === 'random', options };
     }
     if (head in SCOPES) {
       let times = 1;
@@ -92,13 +92,13 @@ export function parse(src) {
 }
 
 const SCOPES = {
-  adjacent: 0, 'each-adjacent': 1, 'boards-same': 1, own: 2, any: 3, every: 4, 'each-own': 5, origin: 6, boards: 7, 'at-incarna': 8, players: 3,
+  adjacent: 0, 'each-adjacent': 1, 'boards-same': 1, own: 2, any: 3, every: 4, 'each-own': 5, origin: 6, boards: 7, 'at-incarna': 8, players: 3, me: 9,
 };
 const SCOPE_WORDS = {
   adjacent: n => (n > 1 ? `In up to ${n} adjacent lands` : 'In one adjacent land'), 'each-adjacent': () => 'In each adjacent land', 'boards-same': () => 'In each adjacent land',
   own: n => (n > 1 ? `In up to ${n} lands with that spirit's Presence` : "In one land with that spirit's Presence"), any: n => (n > 1 ? `In up to ${n} lands` : 'In any one land'),
   every: () => 'In every land', 'each-own': () => "In each land with that spirit's Presence", origin: () => 'In the origin land', boards: n => (n > 1 ? `On each board, in ${n} lands` : 'On each board, in one land'),
-  'at-incarna': () => 'At your Incarna', players: () => 'Each player, in one land',
+  'at-incarna': () => 'At your Incarna', me: () => 'You also', players: () => 'Each player, in one land',
 };
 
 export function pieces(word) {
@@ -309,7 +309,7 @@ export function emit(tree, opts = {}) {
     if (node.op === 'choose') {
       const parts = node.options.map(o => many(o, inLand));
       const lens = parts.map(p => p.length);
-      const r = row(62, parts.length, lens[0] || 0, lens[1] || 0, lens[2] || 0, lens[3] || 0, lens[4] || 0, lens.reduce((a, b) => a + b, 0));
+      const r = row(node.random ? 67 : 62, parts.length, lens[0] || 0, lens[1] || 0, lens[2] || 0, lens[3] || 0, lens[4] || 0, lens.reduce((a, b) => a + b, 0));
       return [r, ...parts.flat()];
     }
     if (node.op === 'scope') {
@@ -387,7 +387,7 @@ function sentence(n) {
     const no = n.no ? ` Otherwise: ${describe(n.no)}` : '';
     return `${cap(n.cond.kind === 'elements' ? condText(n.cond) : `if ${condText(n.cond)}`)}: ${yes}${no}`;
   }
-  if (n.op === 'choose') return `Choose one: ${n.options.map(o => describe(o).replace(/\.$/, '') || 'nothing').join(' — or — ')}.`;
+  if (n.op === 'choose') return `${n.random ? 'One at random' : 'Choose one'}: ${n.options.map(o => describe(o).replace(/\.$/, '') || 'nothing').join(' — or — ')}.`;
   if (n.op === 'scope') return `${SCOPE_WORDS[n.scope](n.times)}: ${describe(n.body)}`;
   if (n.op === 'pay') return `Pay ${n.n} Energy: ${describe(n.body)}`;
   const a = amtText(n.amt);

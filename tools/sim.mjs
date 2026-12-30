@@ -1,4 +1,4 @@
-// Command-line simulator. node tools/sim.mjs <spirit[+aspect],...> [adversary[:level]] [games] [--seed=1] [--boards=AB] [--log]
+// Command-line simulator. node tools/sim.mjs <spirit[+aspect],...> [adversary[:level]] [games] [--seed=1] [--boards=AB] [--scenario=thin-soil] [--log]
 import { readFileSync } from 'node:fs';
 import { loadEngine, runBatch, readReplay, wilson, REASONS, LOSS_REASONS } from '../web/js/engine.js';
 import { tell, readState } from '../web/js/story.js';
@@ -13,16 +13,20 @@ export function config(who, vs = 'none', extra = {}) {
     const [id, asp] = w.split('+');
     const s = data.spirits.find(x => x.id.startsWith(id));
     if (!s) throw new Error(`no spirit ${id}`);
-    return applyAspect(s, asp && data.aspects.find(a => a.spirit === s.id && a.id.includes(asp)));
+    const aspect = asp && data.aspects.find(a => a.spirit === s.id && a.id.includes(asp));
+    if (asp && !aspect) throw new Error(`no aspect ${asp} for ${s.name}`);
+    return applyAspect(s, aspect);
   });
   const [a, lv = 0] = vs.split(':');
-  return { spirits, boards: [...(extra.boards || 'ABCD')].slice(0, spirits.length), adversary: data.adversaries.find(x => x.id === a), level: +lv, ...extra.cfg };
+  const table = data.scenarios.find(x => x.id === extra.scenario);
+  if (extra.scenario && !table) throw new Error(`no scenario ${extra.scenario}`);
+  return { spirits, boards: [...(extra.boards || 'ABCD')].slice(0, spirits.length), adversary: data.adversaries.find(x => x.id === a), level: +lv, ...(table && { rules: table.rules, setup: table.setup, hooks: table.hooks, deck: table.deck }), ...extra.cfg };
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const flags = Object.fromEntries(process.argv.filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')));
   const [who = 'river', vs = 'none', games = 100] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const t = Date.now();
-  const out = runBatch(engine, config(who, vs, { boards: flags.boards }), data, { games: +games, seed: +(flags.seed || 1), log: 'log' in flags });
+  const out = runBatch(engine, config(who, vs, { boards: flags.boards, scenario: flags.scenario }), data, { games: +games, seed: +(flags.seed || 1), log: 'log' in flags });
   const wins = out.rows.filter(r => r.win).length;
   const [p, a, b] = wilson(wins, out.rows.length);
   const avg = k => (out.rows.reduce((s, r) => s + r[k], 0) / out.rows.length).toFixed(1);

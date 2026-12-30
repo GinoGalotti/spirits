@@ -111,6 +111,7 @@ pub const P_USED: i32 = 24
 pub const P_DRAIN: i32 = 25
 pub const P_LIMIT: i32 = 26
 pub const P_ONCE: i32 = 27
+pub const P_FAR: i32 = 28
 
 // ── land block ──
 pub const LANDS: i32 = 208

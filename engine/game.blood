@@ -14,7 +14,6 @@ priv fn grow(mut m: [i32], s: i32, p: i32, picks: i32, depth: i32) -> bool {
             if (picks >> (seen + o)) & 1 == 1 {
                 let cost: i32 = g(m, at + 2 + o * 3 + 2)
                 if g(m, q + P_ENERGY) < cost { return false }
-                inc(mut m, q + P_ENERGY, 0 - cost)
                 run_fx(mut m, s, 0, g(m, at + 2 + o * 3), g(m, at + 2 + o * 3 + 1), depth)
             }
         }
@@ -160,11 +159,12 @@ priv fn tracks_value(m: [i32], s: i32, p: i32) -> i32 {
 
 /// "Call Forth Predators": trade a spare presence for a beast where it can bite.
 priv fn predator(mut m: [i32], s: i32, p: i32) {
-    if presence_total(m, s, p) < 5 { return }
+    let free: bool = spirit_trait(m, p, T_PREDATOR) == 2
+    if !free && presence_total(m, s, p) < 5 { return }
     for l in 0..g(m, C_LANDS) {
         let a: i32 = la(s, l)
-        if g(m, a + L_P + p) >= 2 && g(m, a + L_BEASTS) == 0 && g(m, s + G_TURN) % 2 == 0 {
-            inc(mut m, a + L_P + p, -1)
+        if g(m, a + L_P + p) >= (if free { 1 } else { 2 }) && g(m, a + L_BEASTS) == 0 && g(m, s + G_TURN) % 2 == 0 {
+            if !free { inc(mut m, a + L_P + p, -1) }
             inc(mut m, a + L_BEASTS, 1)
             return
         }
@@ -507,6 +507,7 @@ priv fn time_passes(mut m: [i32], s: i32) {
         for k in P_PLAYS..P_INCARNA { put(mut m, q + k, 0) }
         put(mut m, q + P_MARK, 0)
         put(mut m, q + P_USED, 0)
+        put(mut m, q + P_FAR, 0)
         for k in 0..SLOTN {
             if g(m, slot(m, p, k) + 1) == LOC_PLAY { put(mut m, slot(m, p, k) + 1, LOC_DISCARD) }
             put(mut m, slot(m, p, k) + 2, 0)

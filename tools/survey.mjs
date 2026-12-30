@@ -1,9 +1,13 @@
-// Win rate of every spirit solo and of every adversary, as a quick balance check. node tools/survey.mjs [games] [adversary:level] [aspects]
+// Win rate of every spirit solo and of every adversary, as a quick balance check. node tools/survey.mjs [games] [adversary:level|spirits] [spirits|aspects|adversaries]
+// PART=0/4 runs one quarter of the list, so parts can run side by side.
 import { data, engine, config } from './sim.mjs';
 import { runBatch, wilson } from '../web/js/engine.js';
 const [games = 200, vs = 'none', what = 'spirits'] = process.argv.slice(2);
 const avg = (rows, k) => (rows.reduce((s, r) => s + r[k], 0) / rows.length).toFixed(1).padStart(6);
+const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
+let seen = 0;
 const line = (name, who, v) => {
+  if (seen++ % parts !== part) return;
   const t = Date.now();
   try {
     const { rows } = runBatch(engine, config(who, v), data, { games: +games });

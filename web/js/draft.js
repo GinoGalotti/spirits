@@ -25,7 +25,7 @@ export function drawDraft(el) {
 
 export function cardText(c) {
   const e = explain(c.fx);
-  const where = ['spirit', 'another', 'self'].includes(c.target) ? { spirit: 'any spirit', another: 'another spirit', self: 'yourself' }[c.target] : `range ${c.range >= 9 ? 'any' : c.range}${c.src === 'sacred' ? ' from a sacred site' : ''}${c.target === 'any' ? '' : `, ${c.target.replace('!', 'no ')}`}`;
+  const where = ['spirit', 'another', 'self'].includes(c.target) ? { spirit: 'any spirit', another: 'another spirit', self: 'yourself' }[c.target] : `range ${c.range >= 9 ? 'any' : c.range}${c.src === 'sacred' ? ' from a sacred site' : ''}${c.target === 'any' ? '' : `, ${c.target.replace(/\binv\b/, 'a land with Invaders').replace('!', 'no ')}`}`;
   return `${c.cost} energy, ${c.speed}, ${where}, ${(c.elements || []).join(' ')}. ${e.text || e.error}`;
 }
 function hand() {
@@ -71,7 +71,7 @@ function show() {
   const done = list.reduce((s, x) => s + x.n, 0) / (list.length * results.games);
   el.innerHTML = `<h3>${esc(results.title)}</h3>${done < 1 && busy ? `<progress max="1" value="${done}" aria-label="Progress"></progress>` : ''}
    ${list.map(x => { const weak = results.foot === 'solo' && x.solo !== undefined && x.solo < 0.4; return bar(`${x.name}${weak ? ' *' : ''}`, x.w[0], { lo: x.w[1], hi: x.w[2], me: x.me, id: x.seats ? String(x.i) : undefined, color: weak ? 'var(--mist)' : undefined, text: x.n ? pct(x.w[0]) : '' }); }).join('')}
-   <p class="small" style="margin-top:10px">${results.foot === 'solo' ? '* The AI wins under 40% of easy solo games with this spirit, so its score here says more about the AI than the spirit. Pick a name to put it in the seat.' : 'All rows play the same 300 seeds. Differences inside the white lines are noise.'}</p>`;
+   <p class="small" style="margin-top:10px">${results.foot === 'solo' ? '* The AI wins under 40% of easy solo games with this spirit, so its score here says more about the AI than the spirit. Pick a name to put it in the seat.' : 'All rows play the same seeds. Differences inside the white lines are noise.'}</p>`;
   $$('[data-pick]', el).forEach(b => { b.onclick = () => { state.table.seats = structuredClone(results.list[+b.dataset.pick].seats); save(); dispatchEvent(new Event('table')); }; });
 }
 export { parse, describe };

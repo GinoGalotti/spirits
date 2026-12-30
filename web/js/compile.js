@@ -71,7 +71,7 @@ export const HOOKS = { 'invader-start': 0, 'after-ravage': 1, 'after-build': 2, 
 
 export const TRAITS = {
   'sacred-in': [0, 'One presence is a sacred site in this terrain', 'terrain'], 'sacred-defend': [1, 'Defend at each sacred site'], quick: [2, 'One slow power is fast per this many air'],
-  'dahan-range': [3, 'Pay 1 energy to reach any land with Dahan'], 'with-dahan': [4, 'Presence travels with Dahan'], 'with-beasts': [5, 'Presence travels with beasts'],
+  'dahan-range': [3, 'Pay 1 energy to reach any land with Dahan (2 = ignore range once per turn)'], 'with-dahan': [4, 'Presence travels with Dahan'], 'with-beasts': [5, 'Presence travels with beasts'],
   sworn: [6, 'Loses presence when ravage kills Dahan'], choke: [7, 'Gives up presence at sacred sites to stop ravage and build'], regen: [8, 'Growth can use destroyed presence'],
   dream: [9, 'Damage becomes fear (1 or 2)'], ocean: [10, 'Lives in the ocean and drowns pieces'], 'damage-bonus': [11, 'Extra damage on every damaging power'], mud: [13, 'Builds at sacred sites add an explorer'],
   watchers: [14, 'Defending a land gathers a Dahan'], tailwind: [15, 'Pushes a piece when presence arrives'], forbid: [16, 'New sacred sites push Dahan out'], blaze: [17, 'Arriving presence burns by fire showing'],
@@ -79,8 +79,9 @@ export const TRAITS = {
   bedrock: [22, 'Blight up to presence count does no harm'], 'blight-badlands': [23, 'Blight counts as badlands'], 'plague-death': [24, 'Destroyed presence leaves disease'], mist: [25, 'Damage does not heal; wounded lands give fear'],
   swarm: [26, 'Sacred sites count as beasts'], discord: [27, 'Pays 1 energy for a second strife'], downpour: [28, 'Repeats land powers by water; sacred sites are wetlands'], relentless: [29, 'Repeats powers from three presence'],
   community: [30, 'Blight spares presence beside Dahan'], incarna: [31, 'Has an Incarna (2 = strides, 3 = brings strife)'], limit: [35, 'Presence limit on the island'], cool: [36, 'Energy for gaining cards without fire'],
-  'sacred-badlands': [37, 'Sacred sites count as badlands'], peaks: [40, '+1 range from three presence'], predator: [41, 'Can swap presence for beasts'], 'presence-defend': [42, 'Defend per presence'],
-  'half-energy': [43, 'Track energy is halved'], drift: [44, 'Free presence steps each phase'], reach: [46, 'Extra range on every power'], heat: [-46, 'Invaders at sacred sites have -1 health'], home: [-47, 'Dahan have +4 health beside presence'],
+  'sacred-badlands': [37, 'Sacred sites count as badlands'], peaks: [40, '+1 range from three presence'], predator: [41, 'Can swap presence for beasts (2 = beasts are free)'], 'presence-defend': [42, 'Defend per presence'],
+  'half-energy': [43, 'Track energy is halved (2 = energy doubled, card plays halved)'], anchor: [12, 'Extra ravage damage needed to blight sacred sites'], gathering: [32, 'Lands with four Dahan are sacred sites with Defend 1'], madness: [33, 'Arriving presence brings strife; destroyed presence gives fear'],
+  transform: [34, 'Destroyed towns and cities shrink and leave instead'], 'dark-fire': [38, 'Moon and fire count as each other'], 'beast-range': [39, '+1 range to lands with beasts'], lair: [45, 'Explorers ignored in ravage at the Incarna'], drift: [44, 'Free presence steps each phase'], reach: [46, 'Extra range on every power'], heat: [-46, 'Invaders at sacred sites have -1 health'], home: [-47, 'Dahan have +4 health beside presence'],
 };
 
 export const WEIGHTS = {
@@ -189,8 +190,8 @@ function setupBoard(b, map, boards, names, cfg, put) {
     const last = f => state.filter(f).at(-1);
     const first = f => state.filter(f)[0];
     if (w[0] === '#') return state.find(x => x.l.num === +w.slice(1));
-    const m = w.match(/^(jungle|mountain|sands|wetland)(-low)?$/);
-    if (m) { const f = x => TERR[x.l.terrain] === TERRAIN[m[1]]; return m[2] ? first(f) : last(f); }
+    const m = w.match(/^((?:jungle|mountain|sands|wetland)(?:\/(?:jungle|mountain|sands|wetland))*)(-low)?$/);
+    if (m) { const f = x => m[1].split('/').some(k => TERR[x.l.terrain] === TERRAIN[k]); return m[2] ? first(f) : last(f); }
     const byDahan = [...state].sort((x, y) => at.dahan(y) - at.dahan(x) || y.l.num - x.l.num);
     switch (w) {
       case 'dahan1': return byDahan[0];
@@ -213,8 +214,8 @@ function setupBoard(b, map, boards, names, cfg, put) {
   const drop = (spec, player) => {
     const m = spec.trim().match(/^(?:(\d+) )?([a-z]*)\s*@(.+)$/i) || spec.trim().match(/^(\d+)()@(.+)$/);
     if (!m) {
-      const r = spec.trim().match(/^resource (\d+)$/);
-      if (r && player >= 0) { put.player(player, P.RES, +r[1]); return; }
+      const r = spec.trim().match(/^(resource|lost) (\d+)$/);
+      if (r && player >= 0) { put.player(player, r[1] === 'lost' ? P.LOST : P.RES, +r[2]); return; }
       throw new FxError(`cannot read setup "${spec}"`);
     }
     const n = +(m[1] || 1), what = m[2].toLowerCase(), where = m[3];
@@ -265,6 +266,13 @@ export function applyAspect(spirit, aspect) {
   return s;
 }
 
+/** Energy a growth option must be able to pay; the effect itself takes it. */
+function growthCost(text) {
+  let have = 0, need = 0;
+  for (const [op, n] of compileFx(text, { land: false })) if (op === 14) { have += n; need = Math.max(need, -have); }
+  return need;
+}
+
 export function compileGame(cfg, data, opts = {}) {
   const { spirits, boards: names, level = 0 } = cfg;
   const n = spirits.length;
@@ -312,7 +320,7 @@ export function compileGame(cfg, data, opts = {}) {
   const extras = [];
   const later = [];
   const spiritRows = spirits.map((s, p) => guard(s.name, () => {
-    const growth = s.growth.map(g => ({ pick: g.pick, options: g.options.map(o => add(compileFx(o, { land: false }))) }));
+    const growth = s.growth.map(g => ({ pick: g.pick, options: g.options.map(o => [...add(compileFx(o, { land: false })), growthCost(o)]) }));
     const tracks = ['energy', 'plays'].map(k => s[k].map(parseNode).map(nd => {
       const fx = nd.fx.length ? add(compileFx(nd.fx.join('; '), { land: false })) : [0, 0];
       const main = nd.value !== null ? nd.value : nd.plus ? 100 + nd.plus : 0;
@@ -338,7 +346,7 @@ export function compileGame(cfg, data, opts = {}) {
   const pushWords = w => { const at = fxWords + extras.length; extras.push(...w); return at; };
   const spiritWords = spiritRows.flatMap(({ s, traits }, p) => {
     const { growth, tracks, hand } = later[p];
-    const gAt = pushWords(growth.flatMap(g => [g.pick, g.options.length, ...g.options.flatMap(([a, l]) => [a, l, 0])]));
+    const gAt = pushWords(growth.flatMap(g => [g.pick, g.options.length, ...g.options.flat()]));
     const eAt = pushWords(tracks[0].flat());
     const cAt = pushWords(tracks[1].flat());
     const hAt = pushWords(hand);

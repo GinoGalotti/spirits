@@ -112,8 +112,24 @@ pub const T_PREDATOR: i32 = 41
 pub const T_PDEFEND: i32 = 42
 pub const T_HALFENERGY: i32 = 43
 pub const T_DRIFT: i32 = 44
-pub const T_NOPOWERDMG: i32 = 45
 pub const T_REACH: i32 = 46
+pub const T_ANCHOR: i32 = 12
+pub const T_GATHERING: i32 = 32
+pub const T_MADNESS: i32 = 33
+pub const T_TRANSFORM: i32 = 34
+pub const T_DARKFIRE: i32 = 38
+pub const T_BEASTRANGE: i32 = 39
+pub const T_LAIR: i32 = 45
+
+/// Damage needed to blight a land, raised at the sacred sites of a resilient spirit.
+pub fn blight_at(m: [i32], s: i32, l: i32) -> i32 {
+    let n: i32 = rule(m, R_BLIGHTAT)
+    for p in 0..g(m, C_PLAYERS) {
+        let v: i32 = spirit_trait(m, p, T_ANCHOR)
+        if v > 0 && sacred(m, s, l, p) { n += v }
+    }
+    n
+}
 
 // ── AI weights ──
 pub const W_E: i32 = 0
@@ -201,6 +217,7 @@ pub fn raw_damage(m: [i32], s: i32, l: i32) -> i32 {
     let c: i32 = cities(m, a)
     let charm: i32 = 0
     for p in 0..g(m, C_PLAYERS) { charm += spirit_trait(m, p, T_ENTHRALL) * g(m, a + L_P + p) }
+    for p in 0..g(m, C_PLAYERS) { if spirit_trait(m, p, T_LAIR) > 0 && g(m, pa(s, p) + P_INCARNA) == l { charm += spirit_trait(m, p, T_LAIR) } }
     e = hi(0, e - charm)
     e = hi(0, e - g(m, a + L_SE))
     t = hi(0, t - g(m, a + L_ST))
@@ -229,6 +246,7 @@ pub fn defence(m: [i32], s: i32, l: i32) -> i32 {
     for p in 0..g(m, C_PLAYERS) {
         let v: i32 = spirit_trait(m, p, T_SSDEFEND)
         if v > 0 && sacred(m, s, l, p) { n += v }
+        if spirit_trait(m, p, T_GATHERING) > 0 && g(m, la(s, l) + L_P + p) > 0 && dahan(m, la(s, l)) >= 4 { n += 1 }
         n += spirit_trait(m, p, T_PDEFEND) * g(m, la(s, l) + L_P + p)
     }
     n
@@ -267,7 +285,7 @@ pub fn land_value(m: [i32], s: i32, l: i32) -> i32 {
     if inv == 0 { return v }
     let now: bool = g(m, s + G_PHASE) == 0
     let hits: i32 = raw_damage(m, s, l)
-    let thr: i32 = rule(m, R_BLIGHTAT)
+    let thr: i32 = blight_at(m, s, l)
     let pct: i32 = if now { 100 } else { weight(m, W_LATER) }
     if will_ravage(m, s, l) && (!now || g(m, a + L_SKIPR) == 0 && g(m, a + L_SKIPANY) == 0) {
         let k: i32 = if now { hi(0, hits - defence(m, s, l)) } else { hits }
@@ -310,7 +328,33 @@ pub fn value(m: [i32], s: i32) -> i32 {
     }
     let gone: i32 = done_check(m, s)
     if gone > 0 { return 5000000 }
-    v
+    v - doom(m, s) * weight(m, W_BLIGHT) / 2
+}
+
+/// How close the adversary's own loss condition is, growing with the square of the last few steps.
+priv fn doom(m: [i32], s: i32) -> i32 {
+    let kind: i32 = rule(m, R_LOSS)
+    if kind == 0 { return 0 }
+    let n: i32 = rule(m, R_LOSSN)
+    let cap: i32 = n * g(m, C_PLAYERS)
+    let total: i32 = 0
+    let sum: i32 = 0
+    for l in 0..g(m, C_LANDS) {
+        let a: i32 = la(s, l)
+        if kind == 1 { sum += near_doom(towns(m, a) + cities(m, a), n) }
+        if kind == 2 { total += towns(m, a) }
+        if kind == 3 && lt(m, l, LT_COASTAL) > 0 && cities(m, a) > 0 { total += 1 }
+        if kind == 6 { sum += near_doom(invaders(m, a) + g(m, a + L_BLIGHT), n) }
+    }
+    if kind == 2 || kind == 3 { sum += near_doom(total, cap + 1) }
+    if kind == 4 { sum += near_doom(g(m, s + G_COUNT), cap + 1) }
+    if kind == 5 { sum += g(m, s + G_COUNT) }
+    sum
+}
+
+priv fn near_doom(have: i32, limit: i32) -> i32 {
+    let k: i32 = hi(0, have - limit + 5)
+    k * k
 }
 
 /// The victory condition for the current terror level, or 0.
@@ -396,7 +440,7 @@ pub fn ravage(mut m: [i32], s: i32, l: i32) {
     put(mut m, a + L_BADUSED, 0)
     let raw: i32 = raw_damage(m, s, l)
     let k: i32 = hi(0, raw - defence(m, s, l))
-    let thr: i32 = rule(m, R_BLIGHTAT)
+    let thr: i32 = blight_at(m, s, l)
     if k >= thr && choke(mut m, s, l, true) { return }
     note(mut m, s, 5, l, k, raw)
     // Strifed invaders sit this one out and lose the strife.
