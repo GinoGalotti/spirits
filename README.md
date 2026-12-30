@@ -4,6 +4,8 @@ A Spirit Island simulator. An AI plays any mix of spirits, aspects, adversaries 
 
 Open `dist/index.html` from any static host, or run `cd dist && python3 -m http.server`.
 
+To host it on Cloudflare Workers, run `npx wrangler deploy`. `wrangler.jsonc` serves `dist/`, and its `name` must match your Worker's.
+
 - **Watch** replays one game step by step.
 - **Simulate** plays hundreds of games and shows win rate, how games end and which cards helped.
 - **Draft** ranks every spirit for a seat, or compares power cards for a hand.

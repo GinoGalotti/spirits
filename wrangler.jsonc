@@ -1,0 +1,6 @@
+{
+  // Static site only: Cloudflare serves dist/ and no Worker script runs.
+  "name": "spirits",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
