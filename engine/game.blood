@@ -89,6 +89,7 @@ priv fn wanted(m: [i32], s: i32, p: i32, set: i32) -> i32 {
     let n: i32 = 0
     for k in 0..g(m, w + 61) {
         if (set >> k) & 1 == 0 { continue }
+        if g(m, line + 3) == -1 { n -= 3 }
         for i in 3..upto(8) { if g(m, line + i) == g(m, slot(m, p, g(m, w + k * 4))) + 1 { n += 1 } }
     }
     n

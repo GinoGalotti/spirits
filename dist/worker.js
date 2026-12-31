@@ -567,6 +567,8 @@
     lair: [45, "Explorers ignored in ravage at the Incarna"],
     drift: [44, "Free presence steps each phase"],
     reach: [46, "Extra range on every power"],
+    mourn: [47, "Killing with a power costs one presence and one energy, or two presence"],
+    ways: [48, "Two of its lands count as adjacent in every action"],
     heat: [-46, "Invaders at sacred sites have -1 health"],
     home: [-47, "Dahan have +4 health beside presence"]
   };
@@ -805,7 +807,7 @@
     return out;
   }
   var LEANS = { top: 1, bottom: 2 };
-  var DRAFTS = { major: 1, minor: 2 };
+  var DRAFTS = { major: 1, minor: 2, free: 3 };
   function readLine(spirit, text) {
     const hit = /^\s*G?\s*([\d|]+)\s*([TtBb]*)\s*([mM]*)\s*$/.exec(text || "");
     if (!hit) throw new FxError(`cannot read "${text}": write it like G2BB or G3T m`);
@@ -840,6 +842,10 @@
         out[row + 2] |= ({ m: 1, M: 2 }[c] || 0) << i * 2;
       });
       (t.play || []).slice(0, 5).forEach((name, i) => {
+        if (/^none$/i.test(name)) {
+          out[row + 3] = -1;
+          return;
+        }
         const c = cardIndex(name);
         if (c === void 0) throw new FxError(`no card called "${name}"`);
         out[row + 3 + i] = c + 1;
@@ -848,6 +854,7 @@
     return out;
   }
   function movesFirst(rows) {
+    if (rows.some((r) => (r[0] === 6 || r[0] === 7) && r[6] !== 1 && r[1] >= 2 && r[5] & 8)) return 1;
     const k = rows.findIndex((r) => (r[0] === 6 || r[0] === 7) && r[6] !== 1);
     return k >= 0 && rows.slice(k + 1).some((r) => r[0] === 60 || r[0] === 63 || r[0] <= 5) ? 1 : 0;
   }

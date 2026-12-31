@@ -1,5 +1,70 @@
 [
  {
+  "id": "lightnings-swift-strike-bank-five-plays-loop",
+  "spirit": "lightnings-swift-strike",
+  "name": "Bank, five plays, loop",
+  "lean": "bottom",
+  "draft": "free",
+  "origin": "notes",
+  "idea": "The opening most players use. Skip turn 1, then play cheap cards every turn so the innate is on every turn.",
+  "turns": [
+   {
+    "growth": "G2TT",
+    "play": [
+     "none"
+    ],
+    "do": "Save the energy. Two energy a turn from here."
+   },
+   {
+    "growth": "G2BB",
+    "play": [
+     "Shatter Homesteads",
+     "Harbingers of the Lightning",
+     "Lightning's Boon"
+    ],
+    "do": "Everything except Raging Storm. Three fire turns the innate on."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Shatter Homesteads",
+     "Harbingers of the Lightning",
+     "Lightning's Boon"
+    ],
+    "do": "Take a free card with fire and air. Play the same cards again."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Shatter Homesteads",
+     "Harbingers of the Lightning",
+     "Lightning's Boon"
+    ],
+    "do": "Again, until your hand fills every play."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Shatter Homesteads",
+     "Harbingers of the Lightning",
+     "Lightning's Boon"
+    ],
+    "do": "Again."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "The last plays on the track."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "Reclaim every turn and play a full hand with the innate on."
+   }
+  ],
+  "then": "Never pay for Raging Storm while it would cost you the innate."
+ },
+ {
   "id": "lightnings-swift-strike-double-top-then-burst",
   "spirit": "lightnings-swift-strike",
   "name": "Double top, then burst",
@@ -1773,6 +1838,49 @@
     "do": "First major. Before this, repeats are worth more."
    }
   ]
+ },
+ {
+  "id": "finder-of-paths-unseen-delay-then-one-big-major",
+  "spirit": "finder-of-paths-unseen",
+  "name": "Delay, then one big major",
+  "lean": "top",
+  "draft": "major",
+  "origin": "notes",
+  "idea": "You do not fight, you control. Push trouble out of the lands about to ravage, and let Dahan clear pieces for you. Killing with your own powers costs presence, so save that price for a major that ends the game.",
+  "turns": [
+   {
+    "growth": "G3T m",
+    "play": [
+     "A Circuitous and Wending Journey"
+    ],
+    "do": "Presence in a land that will grow a city. Air and water minor."
+   },
+   {
+    "growth": "G3T M",
+    "play": [
+     "Offer Passage Between Worlds"
+    ],
+    "do": "Gather Dahan where a small ravage is due. They hit back for free. Look for a major that hits many lands."
+   },
+   {
+    "growth": "G4T",
+    "play": [
+     "Aid from the Spirit-Speakers"
+    ],
+    "do": "Save energy for the major. Empty the ravaging lands into one land that does not ravage next."
+   },
+   {
+    "growth": "G1 M",
+    "play": [],
+    "do": "Reclaim. Replace a weak major."
+   },
+   {
+    "growth": "G2B",
+    "play": [],
+    "do": "Spread, so an open way reaches every part of the island."
+   }
+  ],
+  "then": "Hold until the major can remove the last cities or towns at your terror level. Then pay the presence and finish."
  },
  {
   "id": "finder-of-paths-unseen-top-and-one-early-major",

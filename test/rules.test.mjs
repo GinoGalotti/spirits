@@ -97,3 +97,29 @@ test('adversary levels stack', () => {
   assert.deepEqual(resolveAdversary(p, 6).setup, ['t@#3']);
   assert.equal(resolveAdversary(p, 1).deck, '111-2222-33333');
 });
+
+test('Finder joins one pair of its lands per power, and pays for every kill', () => {
+  let far = 0, paid = 0;
+  for (let seed = 1; seed <= 120; seed++) {
+    const { steps } = replay('finder', 'none', seed, { scripts: [null] });
+    for (let i = 1; i < steps.length; i++) {
+      const s = steps[i], was = steps[i - 1].view, now = s.view;
+      if (s.tag !== 7 || s.events.filter(e => e.code === 4).length !== 1) continue;
+      const pairs = new Set();
+      for (const e of s.events.filter(x => x.code === 15 && x.c !== 1024)) {
+        if (was.lands[e.a].adj.includes(e.b)) continue;
+        far++;
+        pairs.add([e.a, e.b].sort().join());
+        assert.ok(was.lands[e.a].presence[0] > 0 && was.lands[e.b].presence[0] > 0, `open way without presence, seed ${seed}`);
+      }
+      assert.ok(pairs.size <= 1, `more than one open way, seed ${seed}`);
+      const killed = s.events.some(e => (e.code === 12 && !e.c) || e.code === 13);
+      const lost = s.events.filter(e => e.code === 14).length;
+      if (!killed || steps[i + 1]?.tag === 6) continue;
+      paid++;
+      const energy = was.players[0].energy;
+      assert.equal(lost, energy > 0 ? 1 : 2, `presence for a kill, seed ${seed}`);
+    }
+  }
+  assert.ok(far > 20 && paid > 5, `${far} far moves, ${paid} payments`);
+});

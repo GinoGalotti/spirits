@@ -27,6 +27,7 @@ test('every spirit has a script, and its first turn can be played as written', (
     const turn = events.slice(first, next < 0 ? undefined : next);
     assert.equal(turn[0].b, readLine(cfg.spirits[0], x.turns[0].growth).picks.reduce((a, k) => a | (1 << k), 0), `${x.id} growth`);
     const played = turn.filter(e => e.code === 3).map(e => r.game.cards[e.b].name);
+    if (x.turns[0].play[0] === 'none') { assert.deepEqual(played, [], `${x.id} plays nothing on turn 1`); continue; }
     for (const c of x.turns[0].play) assert.ok(played.includes(c), `${x.id}: ${c} on turn 1, played ${played}`);
   }
 });

@@ -7,7 +7,7 @@ import { wilson } from './engine.js';
 import { $, $$, esc, options, bar, toast } from './dom.js';
 
 const LEAN = { top: 'Top track', bottom: 'Bottom track', mixed: 'Both tracks' };
-const DRAFT = { major: 'majors', minor: 'minors', mixed: 'both' };
+const DRAFT = { major: 'majors', minor: 'minors', free: 'free minors', mixed: 'both' };
 const ORIGIN = {
   notes: 'Adapted from a regular player\'s notes.', guide: 'Based on a published guide.',
   draft: 'A first draft from the spirit\'s growth, tracks and cards. Not checked against a guide.', mine: 'Your own script.',
@@ -51,7 +51,7 @@ function body() {
   const list = data().scripts.filter(x => x.spirit === open);
   el.innerHTML = `${list.map((x, i) => card(x, i)).join('') || '<p>No script for this spirit yet.</p>'}
     <button id="blank" style="margin-top:18px">Write a new script</button>
-    <section style="margin-top:28px"><h3>How to read a line</h3><p><b>G2BB</b> is growth option 2 with both presence from the bottom track (card plays). <b>T</b> is the top track (energy), so <b>G1TB</b> is option 1 with one from each. <b>G23T</b> takes options 2 and 3. <b>G2|1B</b> is option 2 in the first growth group and option 1 in the next. <b>m</b> takes a minor and <b>M</b> a major.</p></section>`;
+    <section style="margin-top:28px"><h3>How to read a line</h3><p><b>G2BB</b> is growth option 2 with both presence from the bottom track (card plays). <b>T</b> is the top track (energy), so <b>G1TB</b> is option 1 with one from each. <b>G23T</b> takes options 2 and 3. <b>G2|1B</b> is option 2 in the first growth group and option 1 in the next. <b>m</b> takes a minor and <b>M</b> a major. In your own scripts, <b>none</b> as the card means no card play.</p></section>`;
   $('#blank').onclick = () => { edit = { id: '', spirit: open, name: 'My script', lean: 'mixed', draft: 'minor', origin: 'mine', idea: '', turns: [{ growth: 'G1', play: [], do: '' }], then: '' }; body(); };
   $$('[data-use]', el).forEach(b => { b.onclick = () => use(list[+b.dataset.use]); });
   $$('[data-try]', el).forEach(b => { b.onclick = () => (busy ? cancelAll() : test(list[+b.dataset.try])); });
@@ -65,7 +65,7 @@ function card(x, i) {
   const says = t => { try { return decode(s, t.growth); } catch (e) { return e.message; } };
   const fit = x.aspect ? `${find('aspects', x.aspect)?.name ?? ''} aspect. ` : '';
   return `<article class="script"><h3>${esc(x.name)}</h3><p class="small">${esc(fit)}${LEAN[x.lean]}, drafts ${DRAFT[x.draft]}${inUse(x) ? '. In use at the table' : ''}</p>${x.idea ? `<p>${esc(x.idea)}</p>` : ''}
-  <ol class="turns">${x.turns.map((t, k) => `<li><div><small>Turn ${k + 1}</small><b>${esc(t.growth)}</b></div><div><p class="small">${esc(says(t))}</p>${t.play?.length ? `<p><b>${t.play.map(esc).join(', ')}</b></p>` : ''}${t.do ? `<p>${esc(t.do)}</p>` : ''}</div></li>`).join('')}${x.then ? `<li><div><small>After</small></div><div><p>${esc(x.then)}</p></div></li>` : ''}</ol>
+  <ol class="turns">${x.turns.map((t, k) => `<li><div><small>Turn ${k + 1}</small><b>${esc(t.growth)}</b></div><div><p class="small">${esc(says(t))}</p>${t.play?.length ? `<p><b>${(/^none$/i.test(t.play[0]) ? 'No card play' : t.play.map(esc).join(', '))}</b></p>` : ''}${t.do ? `<p>${esc(t.do)}</p>` : ''}</div></li>`).join('')}${x.then ? `<li><div><small>After</small></div><div><p>${esc(x.then)}</p></div></li>` : ''}</ol>
   <div class="row"><button class="go" data-use="${i}">${inUse(x) ? 'Stop using it' : 'Use at the table'}</button><button data-try="${i}">${busy && result?.id === x.id ? 'Stop' : 'Test it'}</button><button data-copy="${i}">${mine ? 'Edit' : 'Edit a copy'}</button>${mine ? `<button class="quiet" data-del="${i}">Delete</button>` : ''}</div>
   <div id="r-${esc(x.id)}">${result?.id === x.id ? outcome() : ''}</div>
   <p class="small" style="margin-top:10px">${ORIGIN[x.origin] || ''}${x.link ? ` <a href="${esc(x.link)}" target="_blank" rel="noopener">Read the guide</a>` : ''}</p></article>`;
@@ -118,7 +118,7 @@ function form(el) {
       t.play = $(`[data-c="${k}"]`).value.split(';').map(x => x.trim()).filter(Boolean);
       const say = $(`[data-say="${k}"]`);
       try {
-        const bad = t.play.find(n => !cards.some(c => c.name.toLowerCase() === n.toLowerCase()));
+        const bad = t.play.find(n => !/^none$/i.test(n) && !cards.some(c => c.name.toLowerCase() === n.toLowerCase()));
         say.textContent = decode(s, t.growth);
         if (bad) throw new Error(`No card called "${bad}".`);
         say.classList.remove('err');

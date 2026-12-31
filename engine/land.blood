@@ -639,9 +639,9 @@ pub fn shove(mut m: [i32], s: i32, l: i32, mask: i32, n: i32, force: bool) -> i3
         let here: i32 = land_value(m, s, l)
         while bit <= 1024 {
             if mask & bit != 0 && has_piece(m, s, l, bit) {
-                for k in 0..lt(m, l, LT_NADJ) {
-                    let to: i32 = lt(m, l, LT_ADJ + k)
-                    if can_enter(m, s, l, to, bit) {
+                for k in 0..steps_from(m, s, l) {
+                    let to: i32 = step_to(m, s, l, k)
+                    if to >= 0 && can_enter(m, s, l, to, bit) {
                         let v: i32 = move_gain(mut m, s, l, to, bit, here)
                         if v > best {
                             best = v
@@ -654,6 +654,7 @@ pub fn shove(mut m: [i32], s: i32, l: i32, mask: i32, n: i32, force: bool) -> i3
             bit = bit * 2
         }
         if to_best < 0 { break }
+        if dist(m, l, to_best) > 1 { put(mut m, s + G_WAY, pair_code(m, l, to_best)) }
         move_piece(mut m, s, l, to_best, bit_best)
         note(mut m, s, 15, l, to_best, bit_best)
         if g(m, s + G_RESULT) != 0 { return moved }
@@ -661,6 +662,32 @@ pub fn shove(mut m: [i32], s: i32, l: i32, mask: i32, n: i32, force: bool) -> i3
         moved += 1
     }
     moved
+}
+
+/// A pair of lands in one number, whichever comes first.
+priv fn pair_code(m: [i32], a: i32, b: i32) -> i32 { 1 + lo(a, b) * g(m, C_LANDS) + hi(a, b) }
+
+/// Neighbour `k` of land `l` for this action, or -1. Numbers past the printed neighbours are lands joined by an open way:
+/// a spirit with that rule may treat two of its lands as adjacent, one pair per action.
+priv fn step_to(m: [i32], s: i32, l: i32, k: i32) -> i32 {
+    let near: i32 = lt(m, l, LT_NADJ)
+    if k < near { return lt(m, l, LT_ADJ + k) }
+    let to: i32 = k - near
+    if to == l || dist(m, l, to) <= 1 { return -1 }
+    let open: i32 = g(m, s + G_WAY)
+    if open != 0 && open != pair_code(m, l, to) { return -1 }
+    for p in 0..g(m, C_PLAYERS) {
+        if spirit_trait(m, p, T_WAYS) > 0 && g(m, la(s, l) + L_P + p) > 0 && g(m, la(s, to) + L_P + p) > 0 { return to }
+    }
+    -1
+}
+
+/// How many values of `k` to try in `step_to`.
+priv fn steps_from(m: [i32], s: i32, l: i32) -> i32 {
+    let n: i32 = lt(m, l, LT_NADJ)
+    if g(m, s + G_ACTOR) < 0 { return n }
+    for p in 0..g(m, C_PLAYERS) { if spirit_trait(m, p, T_WAYS) > 0 && g(m, la(s, l) + L_P + p) > 0 { return n + g(m, C_LANDS) } }
+    n
 }
 
 /// Gathers up to `n` pieces from neighbours into `l`.
@@ -673,9 +700,9 @@ pub fn pull(mut m: [i32], s: i32, l: i32, mask: i32, n: i32, force: bool) -> i32
         let bit: i32 = 1
         while bit <= 1024 {
             if mask & bit != 0 {
-                for k in 0..lt(m, l, LT_NADJ) {
-                    let from: i32 = lt(m, l, LT_ADJ + k)
-                    if has_piece(m, s, from, bit) && can_enter(m, s, from, l, bit) {
+                for k in 0..steps_from(m, s, l) {
+                    let from: i32 = step_to(m, s, l, k)
+                    if from >= 0 && has_piece(m, s, from, bit) && can_enter(m, s, from, l, bit) {
                         let v: i32 = move_gain(mut m, s, from, l, bit, land_value(m, s, from))
                         if v > best {
                             best = v
@@ -688,6 +715,7 @@ pub fn pull(mut m: [i32], s: i32, l: i32, mask: i32, n: i32, force: bool) -> i32
             bit = bit * 2
         }
         if from_best < 0 { break }
+        if dist(m, l, from_best) > 1 { put(mut m, s + G_WAY, pair_code(m, l, from_best)) }
         move_piece(mut m, s, from_best, l, bit_best)
         note(mut m, s, 15, from_best, l, bit_best)
         moved += 1

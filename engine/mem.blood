@@ -108,6 +108,8 @@ pub const G_PUSHED: i32 = 44
 pub const G_ALWAYS: i32 = 45
 /// Set while a power moves as many pieces as it can, for the sake of what follows.
 pub const G_EAGER: i32 = 46
+/// The pair of far lands this action treats as neighbours, or 0.
+pub const G_WAY: i32 = 47
 pub const G_SIZE: i32 = 48
 
 // ── player block ──

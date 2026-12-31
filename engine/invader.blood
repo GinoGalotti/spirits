@@ -113,6 +113,8 @@ pub const T_PDEFEND: i32 = 42
 pub const T_HALFENERGY: i32 = 43
 pub const T_DRIFT: i32 = 44
 pub const T_REACH: i32 = 46
+pub const T_MOURN: i32 = 47
+pub const T_WAYS: i32 = 48
 pub const T_ANCHOR: i32 = 12
 pub const T_GATHERING: i32 = 32
 pub const T_MADNESS: i32 = 33
@@ -252,6 +254,13 @@ pub fn defence(m: [i32], s: i32, l: i32) -> i32 {
     n
 }
 
+/// True when explorers could come from the coast or a town next door.
+priv fn source_near(m: [i32], s: i32, l: i32) -> bool {
+    if lt(m, l, LT_COASTAL) > 0 { return true }
+    for j in 0..lt(m, l, LT_NADJ) { if count(m, la(s, lt(m, l, LT_ADJ + j)), M_T | M_C) > 0 { return true } }
+    false
+}
+
 /// How good a land is for the spirits, in hundredths, looking one invader phase ahead.
 /// The whole AI rests on this: powers, pushes and targets are all chosen by its change.
 pub fn land_value(m: [i32], s: i32, l: i32) -> i32 {
@@ -282,8 +291,10 @@ pub fn land_value(m: [i32], s: i32, l: i32) -> i32 {
             if sacred(m, s, l, p) { v += weight(m, W_SACRED) }
         }
     }
-    if inv == 0 { return v }
     let now: bool = g(m, s + G_PHASE) == 0
+    // The next explore card is unknown, so keeping it out is worth a share of the explorer and the town that follows.
+    if now && (g(m, a + L_ISO) > 0 || g(m, a + L_SKIPX) > 0) && source_near(m, s, l) { v += if t + c > 0 { 8 } else if e > 0 { 20 } else { 40 } }
+    if inv == 0 { return v }
     let hits: i32 = raw_damage(m, s, l)
     let thr: i32 = blight_at(m, s, l)
     let pct: i32 = if now { 100 } else { weight(m, W_LATER) }

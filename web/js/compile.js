@@ -81,7 +81,7 @@ export const TRAITS = {
   community: [30, 'Blight spares presence beside Dahan'], incarna: [31, 'Has an Incarna (2 = strides, 3 = brings strife)'], limit: [35, 'Presence limit on the island'], cool: [36, 'Energy for gaining cards without fire'],
   'sacred-badlands': [37, 'Sacred sites count as badlands'], peaks: [40, '+1 range from three presence'], predator: [41, 'Can swap presence for beasts (2 = beasts are free)'], 'presence-defend': [42, 'Defend per presence'],
   'half-energy': [43, 'Track energy is halved (2 = energy doubled, card plays halved)'], anchor: [12, 'Extra ravage damage needed to blight sacred sites'], gathering: [32, 'Lands with four Dahan are sacred sites with Defend 1'], madness: [33, 'Arriving presence brings strife; destroyed presence gives fear'],
-  transform: [34, 'Destroyed towns and cities shrink and leave instead'], 'dark-fire': [38, 'Moon and fire count as each other'], 'beast-range': [39, '+1 range to lands with beasts'], lair: [45, 'Explorers ignored in ravage at the Incarna'], drift: [44, 'Free presence steps each phase'], reach: [46, 'Extra range on every power'], heat: [-46, 'Invaders at sacred sites have -1 health'], home: [-47, 'Dahan have +4 health beside presence'],
+  transform: [34, 'Destroyed towns and cities shrink and leave instead'], 'dark-fire': [38, 'Moon and fire count as each other'], 'beast-range': [39, '+1 range to lands with beasts'], lair: [45, 'Explorers ignored in ravage at the Incarna'], drift: [44, 'Free presence steps each phase'], reach: [46, 'Extra range on every power'], mourn: [47, 'Killing with a power costs one presence and one energy, or two presence'], ways: [48, 'Two of its lands count as adjacent in every action'], heat: [-46, 'Invaders at sacred sites have -1 health'], home: [-47, 'Dahan have +4 health beside presence'],
 };
 
 export const WEIGHTS = {
@@ -266,7 +266,7 @@ export function applyAspect(spirit, aspect) {
   return s;
 }
 
-/** The script to play a spirit with: the named one in full or, by default, the opening turns of its first script that beat free play in tests. */
+/** The script to play a spirit with: the named one in full or, by default, the opening turns of its best script that beat free play in tests, with its taste in tracks and cards if that helped too (`style`). */
 export function scriptFor(scripts, spirit, aspect, id) {
   if (id === 'none') return null;
   const mine = (scripts || []).filter(x => x.spirit === spirit);
@@ -274,10 +274,10 @@ export function scriptFor(scripts, spirit, aspect, id) {
   if (named) return named;
   const own = mine.filter(x => (x.aspect || '') === (aspect || '') && x.trust);
   const best = own.sort((a, b) => b.gain - a.gain)[0];
-  return best ? { ...best, lean: 'mixed', draft: 'mixed', turns: best.turns.slice(0, best.trust) } : null;
+  return best ? { ...best, ...(!best.style && { lean: 'mixed', draft: 'mixed' }), turns: best.turns.slice(0, best.trust) } : null;
 }
 const LEANS = { top: 1, bottom: 2 };
-const DRAFTS = { major: 1, minor: 2 };
+const DRAFTS = { major: 1, minor: 2, free: 3 };
 /**
  * Reads one script line: G, the growth options taken, a T or B for each presence (top or bottom track), then m or M
  * for each minor or major gained. "G23TB m" takes options 2 and 3. "G1|2B" is option 1 of the first group with a choice
@@ -314,6 +314,7 @@ function planWords(spirit, script, follow, wish, cardIndex) {
     [...line.tracks].forEach((c, i) => { out[row + 1] |= ({ T: 1, B: 2 }[c] || 0) << (i * 2); });
     [...line.gain].forEach((c, i) => { out[row + 2] |= ({ m: 1, M: 2 }[c] || 0) << (i * 2); });
     (t.play || []).slice(0, 5).forEach((name, i) => {
+      if (/^none$/i.test(name)) { out[row + 3] = -1; return; }
       const c = cardIndex(name);
       if (c === undefined) throw new FxError(`no card called "${name}"`);
       out[row + 3 + i] = c + 1;
@@ -322,8 +323,9 @@ function planWords(spirit, script, follow, wish, cardIndex) {
   return out;
 }
 
-/** 1 if a power moves pieces by choice and a later step looks at the result. */
+/** 1 if a power moves pieces by choice and a later step looks at the result, or if it moves several Dahan, who only win a fight together. */
 function movesFirst(rows) {
+  if (rows.some(r => (r[0] === 6 || r[0] === 7) && r[6] !== 1 && r[1] >= 2 && r[5] & 8)) return 1;
   const k = rows.findIndex(r => (r[0] === 6 || r[0] === 7) && r[6] !== 1);
   return k >= 0 && rows.slice(k + 1).some(r => r[0] === 60 || r[0] === 63 || r[0] <= 5) ? 1 : 0;
 }

@@ -380,6 +380,7 @@ pub fn use_power(mut m: [i32], s: i32, p: i32, c: i32, l: i32, t: i32, depth: i3
     put(mut m, s + G_KILLS, 0)
     put(mut m, s + G_PUSHED, 0)
     put(mut m, s + G_REPEAT, 0)
+    put(mut m, s + G_WAY, 0)
     put(mut m, s + G_DREAM, spirit_trait(m, p, T_DREAM))
     put(mut m, s + G_DMGUP, g(m, pa(s, p) + P_DMG) + spirit_trait(m, p, T_DMGBONUS))
     put(mut m, pa(s, p) + P_ONCE, 0)
@@ -393,12 +394,23 @@ pub fn use_power(mut m: [i32], s: i32, p: i32, c: i32, l: i32, t: i32, depth: i3
         if from < 0 { inc(mut m, pa(s, p) + P_ENERGY, -1) } else if spirit_trait(m, p, T_DAHANRANGE) == 2 && dist(m, from, land) > card(m, c, K_RANGE) + g(m, pa(s, p) + P_RANGE) { put(mut m, pa(s, p) + P_FAR, 1) }
         put(mut m, s + G_ORIGIN, hi(0, if from < 0 { land } else { from }))
     }
+    let fallen: i32 = g(m, s + G_KD)
     run_fx(mut m, s, land, card(m, c, K_FX), card(m, c, K_NFX), depth)
     put(mut m, s + G_EAGER, 0)
     put(mut m, s + G_ACTOR, -1)
     put(mut m, s + G_DREAM, 0)
     put(mut m, s + G_DMGUP, 0)
+    let killed: bool = g(m, s + G_KILLS) > 0 || g(m, s + G_KD) > fallen
     check_win(mut m, s)
+    if killed && spirit_trait(m, p, T_MOURN) > 0 && g(m, s + G_RESULT) == 0 { mourn(mut m, s, p) }
+}
+
+/// Killing costs this spirit a presence and an energy, or a second presence when it has no energy.
+priv fn mourn(mut m: [i32], s: i32, p: i32) {
+    let broke: bool = g(m, pa(s, p) + P_ENERGY) <= 0
+    if !broke { inc(mut m, pa(s, p) + P_ENERGY, -1) }
+    lose_least(mut m, s, p)
+    if broke && g(m, s + G_RESULT) == 0 { lose_least(mut m, s, p) }
 }
 
 /// A state's worth once the ravage and build already on the table have happened.
@@ -578,7 +590,7 @@ pub fn gain_power(mut m: [i32], s: i32, p: i32, n: i32, kind: i32) {
         let line: i32 = script(m, s, p)
         let wish: i32 = if line >= 0 { (g(m, line + 2) >> (lo(12, g(m, pa(s, p) + P_GAINED)) * 2)) & 3 } else { 0 }
         inc(mut m, pa(s, p) + P_GAINED, 1)
-        let ready: bool = if draft == 1 { owned >= 4 && majors < 5 && rich >= 5 + majors * 2 } else if draft == 2 { owned >= 8 && majors < 2 && rich >= 10 } else { owned >= 5 && majors < 3 && rich >= 7 + majors * 3 }
+        let ready: bool = if draft == 1 { owned >= 4 && majors < 5 && rich >= 5 + majors * 2 } else if draft >= 2 { owned >= 8 && majors < 2 && rich >= 10 } else { owned >= 5 && majors < 3 && rich >= 7 + majors * 3 }
         let major: bool = kind == 2 || kind == 0 && (if wish != 0 { wish == 2 } else { ready })
         let which: i32 = if major { 1 } else { 0 }
         let best: i32 = -1
@@ -587,7 +599,7 @@ pub fn gain_power(mut m: [i32], s: i32, p: i32, n: i32, kind: i32) {
             let c: i32 = draw(mut m, which)
             if c < 0 || holds_card(m, c) { continue }
             inc(mut m, g(m, C_CSTATS) + c * CST + 4, 1)
-            let v: i32 = card_worth(mut m, s, p, c)
+            let v: i32 = card_worth(mut m, s, p, c) - (if draft == 3 && !major { 80 * card(m, c, K_COST) } else { 0 })
             if v > score {
                 score = v
                 best = c
@@ -680,6 +692,7 @@ pub fn plan_cards(mut m: [i32], s: i32, p: i32, depth: i32) -> i32 {
         if used > plays || cost > energy || back > some { continue }
         for k in 0..n { if (set >> k) & 1 == 1 {
             card_elements(mut m, s, p, g(m, slot(m, p, g(m, w + k * 4))), 1)
+            if line >= 0 && g(m, line + 3) == -1 { v -= 3 * g(m, plan(m, p) + PL_WISH) }
             if line >= 0 { for i in 3..upto(8) { if g(m, line + i) == g(m, slot(m, p, g(m, w + k * 4))) + 1 { v += g(m, plan(m, p) + PL_WISH) } } }
         } }
         v += innates_value(mut m, s, later, p, cache, depth + 1)
