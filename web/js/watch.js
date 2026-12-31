@@ -20,7 +20,7 @@ export async function drawWatch(el) {
   stopWatch();
   const now = ++drawing;
   const slow = state.table.ai === 'careful';
-  el.innerHTML = `<p class="wait">${slow ? 'The careful AI is playing a game. This takes a few seconds, more with two spirits or more…' : 'Playing a game…'}</p>`;
+  el.innerHTML = `<p class="wait">${slow ? 'The careful AI is playing a game. One spirit takes a few seconds, two take up to half a minute…' : 'Playing a game…'}</p>`;
   const r = await playOne(config(), state.seed);
   if (now !== drawing || location.hash.slice(1) && location.hash !== '#watch') return;
   load(state.seed, r);

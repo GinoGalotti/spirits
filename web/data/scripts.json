@@ -38,7 +38,9 @@
     "do": "Five plays from here. Alternate reclaim with a big turn."
    }
   ],
-  "then": "Then loop reclaim and burst. Destroying towns before they build is worth more than killing explorers."
+  "then": "Then loop reclaim and burst. Destroying towns before they build is worth more than killing explorers.",
+  "trust": 1,
+  "gain": 9
  },
  {
   "id": "lightnings-swift-strike-sparking-sparking-aim-the-innate-early",
@@ -80,7 +82,9 @@
     "do": "Everything, with the innate at full strength."
    }
   ],
-  "then": "Free fire cards first, sun second."
+  "then": "Free fire cards first, sun second.",
+  "trust": 1,
+  "gain": 11
  },
  {
   "id": "river-surges-in-sunlight-double-bottom",
@@ -122,7 +126,9 @@
     "do": "Four or five plays. Drown a land with the innate every turn."
    }
   ],
-  "then": "Keep one sacred site in the middle of the board. Majors only if the game drags on."
+  "then": "Keep one sacred site in the middle of the board. Majors only if the game drags on.",
+  "trust": 2,
+  "gain": 11
  },
  {
   "id": "river-surges-in-sunlight-travel-travel-bounty-engine",
@@ -165,7 +171,9 @@
     "do": "Massive Flooding every turn from here."
    }
   ],
-  "then": "Stay on the bottom track until the innate is at its middle level each turn."
+  "then": "Stay on the bottom track until the innate is at its middle level each turn.",
+  "trust": 4,
+  "gain": 19
  },
  {
   "id": "river-surges-in-sunlight-major-version",
@@ -208,42 +216,55 @@
   "then": "If no major fits water and sun, take a minor and go back to the double bottom plan."
  },
  {
-  "id": "shadows-flicker-like-flame-straight-up-top",
-  "spirit": "shadows-flicker-like-flame",
-  "name": "Straight up top",
-  "lean": "top",
-  "draft": "major",
-  "origin": "draft",
-  "idea": "One cheap card a turn while energy climbs, then a major every turn. The Dahan-range rule lets you reach anything.",
+  "id": "river-surges-in-sunlight-full-bottom-reclaim-loop",
+  "spirit": "river-surges-in-sunlight",
+  "name": "Full bottom, reclaim loop",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/river-opening1/",
+  "idea": "Your own cards have the right elements, so the innate reaches its top level by turn 4. After that you reclaim every turn.",
   "turns": [
    {
-    "growth": "G3T",
+    "growth": "G2BB",
     "play": [
-     "Crops Wither and Fade"
+     "River's Bounty",
+     "Wash Away"
     ],
-    "do": "Turn a town into an explorer before it builds."
+    "do": "River's Bounty and any other card."
    },
    {
-    "growth": "G3T",
+    "growth": "G2BB",
     "play": [
-     "Mantle of Dread"
+     "River's Bounty",
+     "Boon of Vigor",
+     "Flash Floods"
     ],
-    "do": "Bank the rest."
+    "do": "River's Bounty is almost always the card to take back."
    },
    {
-    "growth": "G3T",
+    "growth": "G1 m",
     "play": [
-     "Favors Called Due"
+     "River's Bounty"
     ],
-    "do": "Fear from a big Dahan camp, if you have one."
+    "do": "Play the new minor with it. Hold cards that carry the sun, water and earth for next turn."
    },
    {
-    "growth": "G1 M",
+    "growth": "G2BB",
+    "play": [
+     "River's Bounty"
+    ],
+    "do": "Four cards, for Massive Flooding at full strength."
+   },
+   {
+    "growth": "G1 m",
     "play": [],
-    "do": "Play the major. Forget the starting card you like least."
+    "do": "From here gain a minor every turn and keep the innate on."
    }
   ],
-  "then": "Two presence on the bottom after the first major, then moon and fire majors only."
+  "then": "When you can skip a reclaim, around turn 7 to 9, take a major and forget Flash Floods.",
+  "trust": 5,
+  "gain": 12
  },
  {
   "id": "vital-strength-of-the-earth-slow-and-heavy",
@@ -366,6 +387,99 @@
   ]
  },
  {
+  "id": "thunderspeaker-hybrid",
+  "spirit": "thunderspeaker",
+  "name": "Hybrid",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/thunderspeaker-opening1/",
+  "idea": "Strong first turn, then elements from the top track while energy growth pays for the big card.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Manifestation of Power and Glory",
+     "Sudden Ambush"
+    ],
+    "do": "Manifestation with Voice of Thunder if Sudden Ambush would not empty a land."
+   },
+   {
+    "growth": "G2TT",
+    "play": [
+     "Words of Warning",
+     "Voice of Thunder"
+    ],
+    "do": "Words and whatever is left."
+   },
+   {
+    "growth": "G1 mm",
+    "play": [],
+    "do": "Two plays."
+   },
+   {
+    "growth": "G3B",
+    "play": [],
+    "do": "Bank for Manifestation."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Third play and the track reclaim."
+   },
+   {
+    "growth": "G1 mm",
+    "play": [],
+    "do": "Then top track."
+   }
+  ],
+  "then": "Swap turns 4 and 5 for the third play a turn earlier."
+ },
+ {
+  "id": "thunderspeaker-top-track-first",
+  "spirit": "thunderspeaker",
+  "name": "Top track first",
+  "lean": "top",
+  "draft": "mixed",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/thunderspeaker-opening3/",
+  "idea": "Quiet start for better scaling. Suits slow adversaries, England most of all.",
+  "turns": [
+   {
+    "growth": "G2TT",
+    "play": [
+     "Sudden Ambush"
+    ],
+    "do": "Or Voice of Thunder."
+   },
+   {
+    "growth": "G2TT",
+    "play": [
+     "Words of Warning"
+    ],
+    "do": "The track now carries the innate's elements."
+   },
+   {
+    "growth": "G3B",
+    "play": [
+     "Voice of Thunder",
+     "Manifestation of Power and Glory"
+    ],
+    "do": "Big turn."
+   },
+   {
+    "growth": "G1 mm",
+    "play": [],
+    "do": "One of the two can be a major. Never take a second one."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Third play."
+   }
+  ]
+ },
+ {
   "id": "a-spread-of-rampant-green-extra-play-every-turn",
   "spirit": "a-spread-of-rampant-green",
   "name": "Extra play every turn",
@@ -405,6 +519,45 @@
    }
   ],
   "then": "Five on the bottom, then top. Replace the presence you give up."
+ },
+ {
+  "id": "a-spread-of-rampant-green-top-first-extra-play",
+  "spirit": "a-spread-of-rampant-green",
+  "name": "Top first, extra play",
+  "lean": "top",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://steamah.com/spirit-island-spirit-guides-winning-with-every-spirit/",
+  "idea": "Growth 2 already gives the extra play, so take the plant elements and energy on top first.",
+  "turns": [
+   {
+    "growth": "G2TT",
+    "play": [
+     "Stem the Flow of Fresh Water",
+     "Gift of Proliferation"
+    ],
+    "do": "Extra presence at once."
+   },
+   {
+    "growth": "G2TT",
+    "play": [
+     "Fields Choked with Growth",
+     "Overgrow in a Night"
+    ],
+    "do": "Give up a presence to stop a city."
+   },
+   {
+    "growth": "G1T m",
+    "play": [],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Whichever track you need."
+   }
+  ],
+  "then": "Later, presence you place with cards cannot come from the destroyed pile. Keep some on the tracks."
  },
  {
   "id": "oceans-hungry-grasp-drown-for-energy",
@@ -448,6 +601,42 @@
   "then": "Stay on plays until four, then earth and water on top for the second innate."
  },
  {
+  "id": "oceans-hungry-grasp-energy-first-then-a-major",
+  "spirit": "oceans-hungry-grasp",
+  "name": "Energy first, then a major",
+  "lean": "top",
+  "draft": "mixed",
+  "origin": "guide",
+  "link": "https://steamah.com/spirit-island-spirit-guides-winning-with-every-spirit/",
+  "idea": "For boards with trouble inland, which your own cards do not reach.",
+  "turns": [
+   {
+    "growth": "G2TT",
+    "play": [
+     "Call of the Deeps"
+    ],
+    "do": "Moon and water for the first innate."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Swallow the Land-Dwellers"
+    ],
+    "do": "Second play. Drown for energy."
+   },
+   {
+    "growth": "G3T M",
+    "play": [],
+    "do": "A major with range."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "Reclaim."
+   }
+  ]
+ },
+ {
   "id": "bringer-of-dreams-and-nightmares-early-majors-all-fear",
   "spirit": "bringer-of-dreams-and-nightmares",
   "name": "Early majors, all fear",
@@ -487,6 +676,44 @@
    }
   ],
   "then": "You do not remove pieces, so give the worst lands defence or skips."
+ },
+ {
+  "id": "bringer-of-dreams-and-nightmares-top-one-at-a-time",
+  "spirit": "bringer-of-dreams-and-nightmares",
+  "name": "Top, one at a time",
+  "lean": "top",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://steamah.com/spirit-island-spirit-guides-winning-with-every-spirit/",
+  "idea": "Always top. Any growth that places presence is fine, so follow the board.",
+  "turns": [
+   {
+    "growth": "G3T m",
+    "play": [
+     "Dreams of the Dahan",
+     "Predatory Nightmares"
+    ],
+    "do": "Growth 4 instead if you must cross the board."
+   },
+   {
+    "growth": "G3T m",
+    "play": [
+     "Call on Midnight's Dream",
+     "Dread Apparitions"
+    ],
+    "do": "Defend where the fear lands."
+   },
+   {
+    "growth": "G2T",
+    "play": [],
+    "do": "Take one card back and make a sacred site."
+   },
+   {
+    "growth": "G1 M",
+    "play": [],
+    "do": "Reclaim with a major."
+   }
+  ]
  },
  {
   "id": "sharp-fangs-behind-the-leaves-bottom-energy-from-growth",
@@ -564,6 +791,149 @@
   ]
  },
  {
+  "id": "sharp-fangs-behind-the-leaves-full-bottom",
+  "spirit": "sharp-fangs-behind-the-leaves",
+  "name": "Full bottom",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/fangs-opening2/",
+  "idea": "Three plays on turn 2 and five on turn 6. Free cards only, or energy runs out.",
+  "turns": [
+   {
+    "growth": "G23B m",
+    "play": [
+     "Prey on the Builders",
+     "Terrifying Chase"
+    ],
+    "do": "Two plays."
+   },
+   {
+    "growth": "G24B",
+    "play": [
+     "Too Near the Jungle",
+     "Teeth Gleam from Darkness"
+    ],
+    "do": "Third play for the minor."
+   },
+   {
+    "growth": "G12T m",
+    "play": [],
+    "do": "Top once, at any point in the first four turns."
+   },
+   {
+    "growth": "G23B m",
+    "play": [],
+    "do": "Take Too Near the Jungle back from the track."
+   },
+   {
+    "growth": "G24B",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G12B m",
+    "play": [],
+    "do": "Five plays."
+   }
+  ],
+  "then": "After that take growth 4 every turn with whatever else you need. Turn presence into beasts nearly every turn and keep only three or four presence. A beast in each blighted land keeps it in reach."
+ },
+ {
+  "id": "sharp-fangs-behind-the-leaves-top-then-bottom",
+  "spirit": "sharp-fangs-behind-the-leaves",
+  "name": "Top, then bottom",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/fangs-opening1/",
+  "idea": "Three minors in three turns and the Hunt from turn 2. Leaves room for a major later.",
+  "turns": [
+   {
+    "growth": "G23T m",
+    "play": [
+     "Prey on the Builders",
+     "Terrifying Chase"
+    ],
+    "do": "Save an animal and a plant card for turn 2."
+   },
+   {
+    "growth": "G23T m",
+    "play": [
+     "Too Near the Jungle",
+     "Teeth Gleam from Darkness"
+    ],
+    "do": "Full Hunt."
+   },
+   {
+    "growth": "G12B m",
+    "play": [],
+    "do": "One plant and one animal card keep the Hunt on."
+   },
+   {
+    "growth": "G24B",
+    "play": [],
+    "do": "Third play."
+   },
+   {
+    "growth": "G24B",
+    "play": [],
+    "do": ""
+   }
+  ]
+ },
+ {
+  "id": "sharp-fangs-behind-the-leaves-beasts-every-turn",
+  "spirit": "sharp-fangs-behind-the-leaves",
+  "name": "Beasts every turn",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/fangs-opening4/",
+  "idea": "Reclaim early and often, so Teeth Gleam adds a beast each turn.",
+  "turns": [
+   {
+    "growth": "G24T",
+    "play": [
+     "Too Near the Jungle",
+     "Teeth Gleam from Darkness"
+    ],
+    "do": "Hunt on turn 1."
+   },
+   {
+    "growth": "G12B m",
+    "play": [
+     "Too Near the Jungle",
+     "Teeth Gleam from Darkness"
+    ],
+    "do": "The same again."
+   },
+   {
+    "growth": "G12B m",
+    "play": [
+     "Too Near the Jungle",
+     "Teeth Gleam from Darkness"
+    ],
+    "do": "Third play for a new card."
+   },
+   {
+    "growth": "G24B",
+    "play": [],
+    "do": "Refill energy."
+   },
+   {
+    "growth": "G12B m",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G24B",
+    "play": [],
+    "do": ""
+   }
+  ]
+ },
+ {
   "id": "keeper-of-the-forbidden-wilds-two-suns-then-towering-wrath",
   "spirit": "keeper-of-the-forbidden-wilds",
   "name": "Two suns, then Towering Wrath",
@@ -600,47 +970,9 @@
     "do": "Reclaim and do it again."
    }
   ],
-  "then": "Free cards with sun, plant and fire. Four plays is the goal."
- },
- {
-  "id": "heart-of-the-wildfire-fire-on-the-bottom-track",
-  "spirit": "heart-of-the-wildfire",
-  "name": "Fire on the bottom track",
-  "lean": "bottom",
-  "draft": "minor",
-  "origin": "draft",
-  "idea": "Each fire you uncover makes growth pay more and burns harder where you place. The blight is yours and does not hurt you.",
-  "turns": [
-   {
-    "growth": "G3B",
-    "play": [
-     "Asphyxiating Smoke"
-    ],
-    "do": "Place next to a town and burn it. Bank the rest."
-   },
-   {
-    "growth": "G3B",
-    "play": [
-     "Flash-Fires",
-     "Threatening Flames"
-    ],
-    "do": "Two plays now. Push what the fire left."
-   },
-   {
-    "growth": "G1 m",
-    "play": [
-     "Flame's Fury",
-     "Threatening Flames"
-    ],
-    "do": "Fire and plant minors."
-   },
-   {
-    "growth": "G2B m",
-    "play": [],
-    "do": "Place far away, where the burn does most."
-   }
-  ],
-  "then": "Keep one eye on the blight card. The regrow innate buys time in the late game."
+  "then": "Free cards with sun, plant and fire. Four plays is the goal.",
+  "trust": 2,
+  "gain": 13
  },
  {
   "id": "serpent-slumbering-beneath-the-island-wake-slowly-spend-big",
@@ -679,7 +1011,9 @@
     "do": "Forget the weakest minor and play the major."
    }
   ],
-  "then": "Reclaim next. Against England save four energy on turn 2 for a bigger major on turn 3."
+  "then": "Reclaim next. Against England save four energy on turn 2 for a bigger major on turn 3.",
+  "trust": 2,
+  "gain": 10
  },
  {
   "id": "vengeance-as-a-burning-plague-lose-a-little-hit-a-lot",
@@ -759,7 +1093,9 @@
     "do": "Take a major and forget Rain of Ash."
    }
   ],
-  "then": "Then growth 3 and 2 in turn. Collapse when the eruption empties two lands."
+  "then": "Then growth 3 and 2 in turn. Collapse when the eruption empties two lands.",
+  "trust": 4,
+  "gain": 20
  },
  {
   "id": "shifting-memory-of-ages-elements-in-the-bank",
@@ -800,7 +1136,9 @@
     "do": "Nine energy. Next turn take a major and spend the stored elements on it."
    }
   ],
-  "then": "Defend with the Tactics innate until the majors arrive."
+  "then": "Defend with the Tactics innate until the majors arrive.",
+  "trust": 1,
+  "gain": 6
  },
  {
   "id": "stones-unyielding-defiance-straight-top",
@@ -839,7 +1177,9 @@
     "do": "Second major."
    }
   ],
-  "then": "Mostly reclaim growth afterwards. Take growth 3 only to reach a far land or for another major."
+  "then": "Mostly reclaim growth afterwards. Take growth 3 only to reach a far land or for another major.",
+  "trust": 4,
+  "gain": 7
  },
  {
   "id": "fractured-days-split-the-sky-time-first",
@@ -921,47 +1261,6 @@
   "then": "Forget the moon cards one by one. With energy to spare, go for a major."
  },
  {
-  "id": "grinning-trickster-stirs-up-trouble-empty-hand-every-turn",
-  "spirit": "grinning-trickster-stirs-up-trouble",
-  "name": "Empty hand every turn",
-  "lean": "bottom",
-  "draft": "minor",
-  "origin": "draft",
-  "idea": "Strife makes Invaders hurt each other. Plays matter more than anything.",
-  "turns": [
-   {
-    "growth": "G24B",
-    "play": [
-     "Incite the Mob",
-     "Overenthusiastic Arson"
-    ],
-    "do": "Break one town and start a brawl."
-   },
-   {
-    "growth": "G23B m",
-    "play": [
-     "Impersonate Authority",
-     "Unexpected Tigers"
-    ],
-    "do": "Three plays. Free cards first."
-   },
-   {
-    "growth": "G13 m",
-    "play": [
-     "Incite the Mob",
-     "Impersonate Authority"
-    ],
-    "do": "Air, fire and sun minors."
-   },
-   {
-    "growth": "G24B",
-    "play": [],
-    "do": "Four plays and a pile of energy from growth."
-   }
-  ],
-  "then": "Keep strife on lands with cities."
- },
- {
   "id": "lure-of-the-deep-wilderness-plan-a-element-then-energy",
   "spirit": "lure-of-the-deep-wilderness",
   "name": "Plan A: element, then energy",
@@ -1010,7 +1309,9 @@
     "do": "Three plays and a major."
    }
   ],
-  "then": "Coast is out of reach, so leave it to Dahan or a friend."
+  "then": "Coast is out of reach, so leave it to Dahan or a friend.",
+  "trust": 3,
+  "gain": 19
  },
  {
   "id": "lure-of-the-deep-wilderness-plan-b-energy-first",
@@ -1055,6 +1356,110 @@
    }
   ],
   "then": "Either open the third play, or stay on energy to the free reclaim. The second is usually better."
+ },
+ {
+  "id": "lure-of-the-deep-wilderness-full-bottom",
+  "spirit": "lure-of-the-deep-wilderness",
+  "name": "Full bottom",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/lure-opening1/",
+  "idea": "Elements from growth turn on both innates early, plays do the rest.",
+  "turns": [
+   {
+    "growth": "G2|2B m",
+    "play": [
+     "Gift of the Untamed Wild",
+     "Perils of the Deepest Island"
+    ],
+    "do": "Both innates at level two if the minor is moon, air or plant."
+   },
+   {
+    "growth": "G2|1B",
+    "play": [
+     "Softly Beckon Ever Inward",
+     "Swallowed by the Wilderness"
+    ],
+    "do": "Gather, then hit."
+   },
+   {
+    "growth": "G1|2 m",
+    "play": [],
+    "do": "Elements instead of the card when a city must go."
+   },
+   {
+    "growth": "G2|1B",
+    "play": [],
+    "do": "Third play."
+   },
+   {
+    "growth": "G1|2 m",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G2|1B",
+    "play": [],
+    "do": "Fourth play."
+   }
+  ],
+  "then": "One element growth and one card growth in each two turns.",
+  "trust": 5,
+  "gain": 10
+ },
+ {
+  "id": "lure-of-the-deep-wilderness-early-major",
+  "spirit": "lure-of-the-deep-wilderness",
+  "name": "Early major",
+  "lean": "mixed",
+  "draft": "major",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/lure-opening2/",
+  "idea": "Take turns between the major and Softly Beckon.",
+  "turns": [
+   {
+    "growth": "G2|1B",
+    "play": [
+     "Gift of the Untamed Wild",
+     "Perils of the Deepest Island"
+    ],
+    "do": "Plant and moon from growth."
+   },
+   {
+    "growth": "G2|2T M",
+    "play": [
+     "Softly Beckon Ever Inward",
+     "Swallowed by the Wilderness"
+    ],
+    "do": "A major that costs four or less. Forget Perils."
+   },
+   {
+    "growth": "G1|2 m",
+    "play": [
+     "Gift of the Untamed Wild"
+    ],
+    "do": "Play the major. Replace it if it is bad."
+   },
+   {
+    "growth": "G2|1B",
+    "play": [
+     "Softly Beckon Ever Inward",
+     "Swallowed by the Wilderness"
+    ],
+    "do": ""
+   },
+   {
+    "growth": "G1|1",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G2|2B m",
+    "play": [],
+    "do": "The major and two more cards."
+   }
+  ]
  },
  {
   "id": "many-minds-move-as-one-beasts-everywhere",
@@ -1136,44 +1541,102 @@
   ]
  },
  {
-  "id": "shroud-of-silent-mist-hold-damage-over-turns",
-  "spirit": "shroud-of-silent-mist",
-  "name": "Hold damage over turns",
-  "lean": "mixed",
+  "id": "many-minds-move-as-one-full-bottom",
+  "spirit": "many-minds-move-as-one",
+  "name": "Full bottom",
+  "lean": "bottom",
   "draft": "minor",
-  "origin": "draft",
-  "idea": "Invaders you wound stay wounded near you. Spread thin, touch many lands, let small damage finish them.",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/mm-opening1/",
+  "idea": "Three plays on turn 2 with free cards. The starting hand carries both innates.",
   "turns": [
    {
     "growth": "G2TB",
     "play": [
-     "Flowing and Silent Forms Dart By",
-     "Unnerving Pall"
+     "Ever-Multiplying Swarm",
+     "Guide the Way on Feathered Wings"
     ],
-    "do": "Fear, and one weaker ravage."
+    "do": "Two more beasts."
    },
    {
-    "growth": "G3B m",
+    "growth": "G2BB",
     "play": [
-     "The Fog Closes In"
+     "Pursue with Scratches, Pecks, and Stings",
+     "A Dreadful Tide of Scurrying Flesh",
+     "Boon of Swarming Bedevilment"
     ],
-    "do": "A second free card if you drafted one."
+    "do": "The rest of the hand."
    },
    {
     "growth": "G1 m",
-    "play": [
-     "Flowing and Silent Forms Dart By",
-     "Unnerving Pall"
-    ],
-    "do": "Reclaim. Air and water only."
+    "play": [],
+    "do": "Free air or animal card."
    },
    {
-    "growth": "G2TB",
+    "growth": "G3B",
     "play": [],
-    "do": "Dissolving Vapors on the fullest land once you can pay."
+    "do": ""
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "Pay for a second minor."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Five plays."
    }
-  ],
-  "then": "Moon from the bottom, water and air from the top. Never stand still."
+  ]
+ },
+ {
+  "id": "many-minds-move-as-one-hybrid",
+  "spirit": "many-minds-move-as-one",
+  "name": "Hybrid",
+  "lean": "mixed",
+  "draft": "mixed",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/mm-opening2/",
+  "idea": "The same start, then the top track for a major around turn 5.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "Ever-Multiplying Swarm",
+     "Guide the Way on Feathered Wings"
+    ],
+    "do": "Two more beasts."
+   },
+   {
+    "growth": "G2BB",
+    "play": [
+     "Pursue with Scratches, Pecks, and Stings",
+     "A Dreadful Tide of Scurrying Flesh",
+     "Boon of Swarming Bedevilment"
+    ],
+    "do": "The rest of the hand."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G3T",
+    "play": [],
+    "do": "Air from the track."
+   },
+   {
+    "growth": "G1 M",
+    "play": [],
+    "do": "Three plays still, with the major."
+   },
+   {
+    "growth": "G3T",
+    "play": [],
+    "do": ""
+   }
+  ]
  },
  {
   "id": "downpour-drenches-the-world-water-water-water",
@@ -1209,12 +1672,12 @@
     "do": "Back to full hand."
    },
    {
-    "growth": "G2BT",
+    "growth": "G2TT",
     "play": [],
-    "do": "Bottom if you hold an extra card, else top until you reclaim."
+    "do": "Bottom only if you own seven cards, so the third play has a card to use."
    }
   ],
-  "then": "Never play a card you will not repeat, except Gift of Abundance on a friend."
+  "then": "Loop growth 2 and growth 1. Discard Gift of Abundance to growth 2 first."
  },
  {
   "id": "downpour-drenches-the-world-card-first",
@@ -1222,8 +1685,9 @@
   "name": "Card first",
   "lean": "bottom",
   "draft": "minor",
-  "origin": "notes",
-  "idea": "Take the minor on turn 1 and the big rain on turn 2.",
+  "origin": "guide",
+  "link": "https://docs.google.com/document/d/1rggttmXAr8BgWWf9RfS7csKmz9eAWopH271oU6FLBu4",
+  "idea": "Take the minor on turn 1 and the big rain on turn 2. For boards where the danger is the turn 2 ravage, not the turn 1 build.",
   "turns": [
    {
     "growth": "G3B m",
@@ -1247,6 +1711,66 @@
      "Dark Skies Loose a Stinging Rain"
     ],
     "do": "Loop from here."
+   }
+  ]
+ },
+ {
+  "id": "downpour-drenches-the-world-two-plays-then-top",
+  "spirit": "downpour-drenches-the-world",
+  "name": "Two plays, then top",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/downpour-opening1/",
+  "idea": "Get the second play, then energy and water. Growth 2 as often as you can, because water is what repeats your cards.",
+  "turns": [
+   {
+    "growth": "G3B m",
+    "play": [
+     "Gift of Abundance"
+    ],
+    "do": "Scales best. Another card if the board needs it."
+   },
+   {
+    "growth": "G2BB",
+    "play": [
+     "Dark Skies Loose a Stinging Rain",
+     "Unbearable Deluge"
+    ],
+    "do": "Two plays."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Dark Skies Loose a Stinging Rain",
+     "Foundations Sink into Mud"
+    ],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G2TT",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G3T m",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G2TT",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G1 M",
+    "play": [],
+    "do": "First major. Before this, repeats are worth more."
    }
   ]
  },
@@ -1288,7 +1812,9 @@
     "do": "Take a major and forget Journey."
    }
   ],
-  "then": "Top, top, bottom, then whatever pays for the major."
+  "then": "Top, top, bottom, then whatever pays for the major.",
+  "trust": 1,
+  "gain": 27
  },
  {
   "id": "devouring-teeth-lurk-underfoot-bite-one-land-a-turn",
@@ -1410,7 +1936,9 @@
     "play": [],
     "do": "Three plays from here."
    }
-  ]
+  ],
+  "trust": 1,
+  "gain": 13
  },
  {
   "id": "rising-heat-of-stone-and-sand-three-plays-by-turn-2",
@@ -1572,46 +2100,6 @@
   "then": "The simulator plays cards at once and cannot set them aside, so it plays this spirit worse than you will."
  },
  {
-  "id": "ember-eyed-behemoth-stomp-towards-the-cities",
-  "spirit": "ember-eyed-behemoth",
-  "name": "Stomp towards the cities",
-  "lean": "mixed",
-  "draft": "minor",
-  "origin": "draft",
-  "idea": "The incarna is the weapon. Move it into the next land that ravages and smash there.",
-  "turns": [
-   {
-    "growth": "G2TB",
-    "play": [
-     "Terrifying Rampage",
-     "Exaltation of Grasping Roots"
-    ],
-    "do": "Wilds behind you, Rampage in front."
-   },
-   {
-    "growth": "G3T m",
-    "play": [
-     "Surging Lahar",
-     "Blazing Intimidation"
-    ],
-    "do": "Growth pays three. Clear a town."
-   },
-   {
-    "growth": "G1 m",
-    "play": [
-     "Terrifying Rampage",
-     "Exaltation of Grasping Roots"
-    ],
-    "do": "Fire first, then earth."
-   },
-   {
-    "growth": "G2BB",
-    "play": [],
-    "do": "Three plays and the innate every turn."
-   }
-  ]
- },
- {
   "id": "hearth-vigil-strong-dahan-homes",
   "spirit": "hearth-vigil",
   "name": "Strong Dahan homes",
@@ -1649,7 +2137,9 @@
     "play": [],
     "do": "Three plays, warn every turn."
    }
-  ]
+  ],
+  "trust": 1,
+  "gain": 8
  },
  {
   "id": "relentless-gaze-of-the-sun-stack-and-repeat",
@@ -1813,5 +2303,406 @@
    }
   ],
   "then": "After turn 4 growth stops costing presence. Spread then."
+ },
+ {
+  "id": "shadows-flicker-like-flame-three-times-bottom",
+  "spirit": "shadows-flicker-like-flame",
+  "name": "Three times bottom",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://steamah.com/spirit-island-spirit-guides-winning-with-every-spirit/",
+  "idea": "Growth 3 pays for the turn and opens plays, one presence at a time. Fear and small removals, no rush.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Crops Wither and Fade"
+    ],
+    "do": "Shrink the piece that would build a city."
+   },
+   {
+    "growth": "G3B",
+    "play": [
+     "Mantle of Dread",
+     "Favors Called Due"
+    ],
+    "do": "Two plays. Bank what is left."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Concealing Shadows",
+     "Crops Wither and Fade"
+    ],
+    "do": "Moon and fire minors for the innate."
+   },
+   {
+    "growth": "G3B",
+    "play": [],
+    "do": "Third play."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "A major here if energy allows."
+   }
+  ],
+  "then": "Favors Called Due with Concealing Shadows handles a full land: the Dahan survive and the fear is large.",
+  "trust": 3,
+  "gain": 5
+ },
+ {
+  "id": "heart-of-the-wildfire-full-bottom-spread-early",
+  "spirit": "heart-of-the-wildfire",
+  "name": "Full bottom, spread early",
+  "lean": "bottom",
+  "draft": "mixed",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/wildfire-opening1/",
+  "idea": "Placing presence is one of your attacks, so order growth by where the burn is needed. Expect the blight card to flip.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Asphyxiating Smoke"
+    ],
+    "do": "Break a town."
+   },
+   {
+    "growth": "G2T m",
+    "play": [
+     "Threatening Flames"
+    ],
+    "do": "Clear a land by pushing the town that is left."
+   },
+   {
+    "growth": "G3B",
+    "play": [
+     "Flame's Fury",
+     "Flash-Fires"
+    ],
+    "do": "Two plays. A minor can replace Flash-Fires."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "Or take a major and forget Flash-Fires."
+   },
+   {
+    "growth": "G3B",
+    "play": [],
+    "do": "Keep to growth 3 when you do not need cards back."
+   }
+  ],
+  "then": "Swap turns 1 and 2 if a fast push solves the first land better. Delay the reclaim: skip card plays you do not need. After the first presence, leave the top track alone. Blight removal beats good elements."
+ },
+ {
+  "id": "heart-of-the-wildfire-gain-first",
+  "spirit": "heart-of-the-wildfire",
+  "name": "Gain first",
+  "lean": "bottom",
+  "draft": "mixed",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/wildfire-opening1/",
+  "idea": "A card on turn 1, and the second play a turn later. Better when the first ravage is not urgent.",
+  "turns": [
+   {
+    "growth": "G2B m",
+    "play": [
+     "Flame's Fury"
+    ],
+    "do": "The burn and Firestorm together clear a land."
+   },
+   {
+    "growth": "G3B",
+    "play": [
+     "Asphyxiating Smoke",
+     "Flash-Fires"
+    ],
+    "do": "Both slow cards on the same land."
+   },
+   {
+    "growth": "G2B m",
+    "play": [
+     "Threatening Flames"
+    ],
+    "do": "Third play for the two minors."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "Or a major for Flash-Fires."
+   }
+  ]
+ },
+ {
+  "id": "heart-of-the-wildfire-early-major",
+  "spirit": "heart-of-the-wildfire",
+  "name": "Early major",
+  "lean": "mixed",
+  "draft": "major",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/wildfire-opening2/",
+  "idea": "A gamble for tough buildings, such as England. Flash-Fires goes on turn 1.",
+  "turns": [
+   {
+    "growth": "G2B M",
+    "play": [
+     "Threatening Flames"
+    ],
+    "do": "Take a major and forget Flash-Fires."
+   },
+   {
+    "growth": "G3T",
+    "play": [],
+    "do": "Play the major, or Asphyxiating Smoke if it is too expensive."
+   },
+   {
+    "growth": "G2B m",
+    "play": [
+     "Flame's Fury"
+    ],
+    "do": "Replace a bad major here."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "Two plays."
+   },
+   {
+    "growth": "G3B",
+    "play": [],
+    "do": "Three plays."
+   }
+  ]
+ },
+ {
+  "id": "grinning-trickster-stirs-up-trouble-bottom-track",
+  "spirit": "grinning-trickster-stirs-up-trouble",
+  "name": "Bottom track",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/trickster-opening2/",
+  "idea": "Turn on Let's See What Happens every turn: it pays for itself. Free cards with moon, fire and air.",
+  "turns": [
+   {
+    "growth": "G23B m",
+    "play": [
+     "Impersonate Authority",
+     "Incite the Mob"
+    ],
+    "do": "Or a free minor with Arson."
+   },
+   {
+    "growth": "G24B",
+    "play": [],
+    "do": "Three plays."
+   },
+   {
+    "growth": "G12B",
+    "play": [
+     "Impersonate Authority",
+     "Incite the Mob"
+    ],
+    "do": "Keep both cards for the whole game."
+   },
+   {
+    "growth": "G23T m",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G12B",
+    "play": [],
+    "do": "Four plays, then reclaim every turn."
+   }
+  ],
+  "then": "The hand should cost three energy at most."
+ },
+ {
+  "id": "grinning-trickster-stirs-up-trouble-hybrid-with-energy",
+  "spirit": "grinning-trickster-stirs-up-trouble",
+  "name": "Hybrid with energy",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/trickster-opening1/",
+  "idea": "Moon from the top track makes the innate reliable and leaves energy for strife.",
+  "turns": [
+   {
+    "growth": "G23T m",
+    "play": [
+     "Impersonate Authority",
+     "Overenthusiastic Arson"
+    ],
+    "do": "With the new minor if it is free."
+   },
+   {
+    "growth": "G23T m",
+    "play": [
+     "Incite the Mob"
+    ],
+    "do": "Innate at level two."
+   },
+   {
+    "growth": "G12B",
+    "play": [
+     "Impersonate Authority",
+     "Incite the Mob"
+    ],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G24B",
+    "play": [],
+    "do": "Three plays."
+   },
+   {
+    "growth": "G12B",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G23B m",
+    "play": [],
+    "do": "Four plays. A major fits here."
+   }
+  ],
+  "trust": 2,
+  "gain": 32
+ },
+ {
+  "id": "shroud-of-silent-mist-reclaim-on-turn-2",
+  "spirit": "shroud-of-silent-mist",
+  "name": "Reclaim on turn 2",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/mist-opening1/",
+  "idea": "Both innates on turn 1, and two cards every turn after it. Aim for three lands with wounded Invaders by turn 3: that pays you.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "The Fog Closes In",
+     "Flowing and Silent Forms Dart By"
+    ],
+    "do": "Two lands with wounded Invaders."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Unnerving Pall",
+     "Flowing and Silent Forms Dart By"
+    ],
+    "do": "A third wounded land, with help from Dahan."
+   },
+   {
+    "growth": "G3B m",
+    "play": [],
+    "do": "Two plays."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": ""
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "Three plays."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": ""
+   }
+  ]
+ },
+ {
+  "id": "shroud-of-silent-mist-greedy-bottom",
+  "spirit": "shroud-of-silent-mist",
+  "name": "Greedy bottom",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/mist-opening2/",
+  "idea": "Weaker turns 2 and 3 for three plays from turn 4.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "The Fog Closes In",
+     "Flowing and Silent Forms Dart By"
+    ],
+    "do": "Two lands with wounded Invaders."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Unnerving Pall"
+    ],
+    "do": "A free minor too, if you have one."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Dissolving Vapors if you can pay, else reclaim now."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "Three plays."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Four plays."
+   }
+  ]
+ },
+ {
+  "id": "ember-eyed-behemoth-hybrid",
+  "spirit": "ember-eyed-behemoth",
+  "name": "Hybrid",
+  "lean": "mixed",
+  "draft": "mixed",
+  "origin": "guide",
+  "link": "https://latentoctopus.github.io/guide/behemoth-opening1/",
+  "idea": "Energy growth first, so you can stomp and play a real card on turn 1.",
+  "turns": [
+   {
+    "growth": "G3B m",
+    "play": [
+     "Surging Lahar",
+     "Exaltation of Grasping Roots"
+    ],
+    "do": "Early badlands help every later hit. Blazing Intimidation if Lahar has no target."
+   },
+   {
+    "growth": "G2T",
+    "play": [
+     "Terrifying Rampage"
+    ],
+    "do": "Innate at its first level or better."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "At the table, take the growth that empowers the incarna here."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Third play."
+   },
+   {
+    "growth": "G1 M",
+    "play": [],
+    "do": ""
+   }
+  ]
  }
 ]

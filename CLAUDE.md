@@ -6,9 +6,10 @@ This repository is public. Keep printed card text and art out of it: store mecha
 - `engine/*.blood`: rules and AI. `mem` memory layout, `land` pieces, `invader` invader phases and land value, `fx` effect interpreter, `spirit` presence and power use, `game` turn loop and planning.
 - `web/js/fx.js`: effect language (parse, compile, plain English). Opcodes must match `step` and `run_fx` in `engine/fx.blood`.
 - `web/js/compile.js`: RULES, TRAITS, WEIGHTS and data to tables. Slot numbers must match the constants in `engine/invader.blood`.
+- `web/data/scripts.json`: openings per spirit. `growth` is `G2BB m`: option, tracks (T top, B bottom), m or M for a minor or major. `trust` is how many turns the quick AI follows by default, set by `tools/trust.mjs`. Rerun it after changing a script or the AI. Write scripts in your own words.
 - `web/data/*.json`: cards, spirits, aspects, adversaries, scenarios, boards, fear, blight, AI weights.
 - `dist/` is built and committed. After any change in `web/`, run `npm run build`; after any change in `engine/`, run `npm run engine` first.
-- `npm test` must pass. After changing the AI, rerun `node tools/survey.mjs 200 | node tools/baseline.mjs`.
+- `npm test` must pass. Tune weights with `node tools/tune.mjs [minutes]`. After changing the AI, rerun `node tools/survey.mjs 200 | node tools/baseline.mjs`.
 
 ## Effect language
 Statements joined by `;` act on the target land. Growth options, tracks (`[...]`), adversary hooks and scenarios use the same language. The Guide tab has examples.

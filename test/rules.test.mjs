@@ -19,7 +19,7 @@ const hits = (cards, l) => cards.some(c => c & 32 ? l.coastal : c & BIT[l.terrai
 test('explore, build and ravage follow the rulebook when nobody interferes', () => {
   let explores = 0, builds = 0, ravages = 0;
   for (let seed = 1; seed <= 60; seed++) {
-    const { steps } = replay('river', 'none', seed, { spirits: [idle], boards: ['ABCDEFGH'[seed % 8]], rules: { 'blight-card': 0 } });
+    const { steps } = replay('river', 'none', seed, { spirits: [idle], scripts: [null], boards: ['ABCDEFGH'[seed % 8]], rules: { 'blight-card': 0 } });
     for (let i = 1; i < steps.length; i++) {
       const s = steps[i], was = steps[i - 1].view, now = s.view;
       const did = k => s.events.some(e => e.code === 20 && e.a === k) && !s.events.some(e => e.code === 90);

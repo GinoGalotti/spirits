@@ -1,6 +1,6 @@
 # Island lab: next steps
 
-2026-12-30
+2026-12-31
 
 Island lab plays full games with 37 spirits, 31 aspects and 8 adversaries. The next gains are truer data, a stronger AI, and advice on your own live games.
 
@@ -8,7 +8,7 @@ Island lab plays full games with 37 spirits, 31 aspects and 8 adversaries. The n
 
 1. **Check the starting positions.** A wrong one skews every result for that spirit, and a check needs only the spirit panels.
 2. **Finish the rough aspects.** Nine are marked rough in the tool.
-3. **Strengthen the AI.** Start with France and the six spirits it plays worst, because Draft rankings depend on this.
+3. **Strengthen the AI further.** Start with France and the five spirits it plays worst, because Draft rankings depend on this.
 4. **Add a coach.** Enter the position from a real game and see the AI’s best plays.
 5. **Add event cards.** This is the largest rules gap, and the most data to enter.
 
@@ -59,29 +59,37 @@ Without events, beasts, disease and strife never get their event actions. Adding
 
 ## Making the AI stronger
 
-The AI holds up to about adversary level 2 and wins almost nothing at level 6. Results there say little about a spirit or a homebrew change.
+There are now two levels. The **quick** AI takes the best-looking move this turn. The **careful** AI plays each option up to eight turns ahead with shuffled decks. Over eight solo tables at adversary levels 2 and 3, careful won 56% of 192 games and quick won 38% of 800.
+
+Each spirit also has opening scripts. The quick AI follows only the opening turns that won it more games on fresh seeds, for 13 spirits so far.
+
+Quick AI, by adversary level:
 
 | Adversary | Level 0 | Level 2 | Level 4 | Level 6 |
 | --- | --- | --- | --- | --- |
-| Brandenburg-Prussia | 97% | 82% | 45% | 2% |
-| Sweden | 96% | 75% | 25% | 3% |
-| Scotland | 96% | 70% | 19% | 1% |
-| England | 92% | 51% | 4% | 4% |
-| Habsburg Livestock | 91% | 49% | 15% | 0% |
-| Russia | 96% | 47% | 5% | 2% |
-| Habsburg Mining | 85% | 34% | 15% | 0% |
-| France | 93% | 6% | 1% | 0% |
+| Brandenburg-Prussia | 97% | 83% | 47% | 3% |
+| Sweden | 98% | 81% | 32% | 7% |
+| Scotland | 97% | 67% | 26% | 4% |
+| England | 93% | 63% | 12% | 4% |
+| Russia | 98% | 58% | 13% | 5% |
+| Habsburg Livestock | 95% | 53% | 17% | 1% |
+| Habsburg Mining | 89% | 41% | 17% | 0% |
+| France | 92% | 7% | 3% | 0% |
 
-Win rates average two pairs, Keeper + Earth and Ocean + Shadows, over 100 games per cell.
+Win rates average two pairs, Keeper + Earth and Ocean + Shadows, over 100 games each.
 
 ### What to try, in order
 
 1. **France:** most losses are its town limit. Raise the value of destroying towns as the count climbs, then re-measure.
-2. **Look further ahead:** play each promising turn forward a few rounds and keep the one that wins most. This is slower, so it suits Watch and the coach more than big batches.
-3. **Plans per spirit:** give weak spirits their own priorities. Solo with no adversary, the AI wins 12% with Fractured Days, 13% with Finder, 19% with Many Minds and Shroud, 34% with Shifting Memory and 39% with Hearth-Vigil.
-4. **Teamwork:** plan spirits together, so gifts and shared lands are used on purpose.
+2. **Weak spirits:** solo with no adversary, the quick AI still wins only 12% with Fractured Days, 17% with Many Minds, 24% with Shroud, 32% with Wildfire and 38% with Finder.
+3. **Card choice inside scripts:** good openings from guides often score below free play, because the AI uses the cards worse than a person does. Watch those games and fix what it misses.
+4. **Speed:** the careful AI takes seconds a game solo and up to half a minute with two spirits.
+5. **Teamwork:** plan spirits together, so gifts and shared lands are used on purpose.
 
-Each change is kept only if it wins more on games it was not tuned on. Automatic tuning of the current weights has already stopped finding gains.
+### Scripts still to check
+
+- [ ] Compare the scripts marked as a first draft with a published guide.
+- [ ] Add paired openings, such as Serpent with Wildfire or Downpour.
 
 ## Tool features
 
