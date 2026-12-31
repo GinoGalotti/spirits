@@ -44,7 +44,7 @@ Event cards are the only whole system missing. The other gaps are single effects
 
 - **Starlight:** six tracks are folded into two, and every growth choice is open from the start. It wins 100% of easy solo games, which is too generous.
 - **Dances Up Earthquakes:** impending cards are missing. It gets extra Energy later instead.
-- **Finder:** Open the Ways is +1 range everywhere, and Responsibilities to the Dead is not enforced.
+- **Finder:** invaders never use an open way, and its growth and tracks are from memory. They need a check against the panel.
 - **Fractured Days:** Time is a counter that does not take presence off the tracks.
 - **Wounded Waters:** healing cards are a fixed loss of presence until turn 4.
 - **Breath of Darkness:** abducted pieces never escape.
@@ -61,30 +61,31 @@ Without events, beasts, disease and strife never get their event actions. Adding
 
 There are now two levels. The **quick** AI takes the best-looking move this turn. The **careful** AI plays each option up to eight turns ahead with shuffled decks. Over eight solo tables at adversary levels 2 and 3, careful won 56% of 192 games and quick won 38% of 800.
 
-Each spirit also has opening scripts. The quick AI follows only the opening turns that won it more games on fresh seeds, for 13 spirits so far.
+Each spirit also has opening scripts. The quick AI follows only the opening turns that won it more games on fresh seeds, for 14 spirits so far.
 
 Quick AI, by adversary level:
 
 | Adversary | Level 0 | Level 2 | Level 4 | Level 6 |
 | --- | --- | --- | --- | --- |
-| Brandenburg-Prussia | 97% | 83% | 47% | 3% |
-| Sweden | 98% | 81% | 32% | 7% |
-| Scotland | 97% | 67% | 26% | 4% |
-| England | 93% | 63% | 12% | 4% |
-| Russia | 98% | 58% | 13% | 5% |
-| Habsburg Livestock | 95% | 53% | 17% | 1% |
-| Habsburg Mining | 89% | 41% | 17% | 0% |
-| France | 92% | 7% | 3% | 0% |
+| Brandenburg-Prussia | 100% | 88% | 52% | 1% |
+| Sweden | 100% | 83% | 39% | 6% |
+| Scotland | 99% | 73% | 26% | 5% |
+| England | 96% | 62% | 12% | 5% |
+| Russia | 99% | 64% | 14% | 7% |
+| Habsburg Livestock | 97% | 51% | 15% | 1% |
+| Habsburg Mining | 88% | 38% | 15% | 0% |
+| France | 96% | 7% | 1% | 0% |
 
 Win rates average two pairs, Keeper + Earth and Ocean + Shadows, over 100 games each.
 
 ### What to try, in order
 
 1. **France:** most losses are its town limit. Raise the value of destroying towns as the count climbs, then re-measure.
-2. **Weak spirits:** solo with no adversary, the quick AI still wins only 12% with Fractured Days, 17% with Many Minds, 24% with Shroud, 32% with Wildfire and 38% with Finder.
+2. **Weak spirits:** solo with no adversary, the quick AI still wins only 12% with Fractured Days, 21% with Finder, 24% with Shroud, 31% with Many Minds and 37% with Wildfire.
 3. **Card choice inside scripts:** good openings from guides often score below free play, because the AI uses the cards worse than a person does. Watch those games and fix what it misses.
 4. **Speed:** the careful AI takes seconds a game solo and up to half a minute with two spirits.
 5. **Teamwork:** plan spirits together, so gifts and shared lands are used on purpose.
+6. **Delay plans:** Finder should hold the island and then finish with one major. The AI cannot yet chain several quiet turns into one big one.
 
 ### Scripts still to check
 
@@ -148,7 +149,7 @@ These were written from memory, except Shifting Memory. Tick each correct one, a
 - [ ] **Many Minds:** 1 and an extra beasts in a land with beasts
 - [ ] **Shroud:** 2 in highest mountain, 1 in highest wetland
 - [ ] **Downpour:** 1 in highest wetland, 1 in lowest wetland
-- [ ] **Finder:** 1 in land 3, 1 in a coastal land
+- [ ] **Finder:** 1 in land 3, 1 in land 1
 - [ ] **Devouring Teeth:** 1 in highest sands, 1 in the highest inland land with Dahan
 - [ ] **Eyes:** 2 in highest jungle, 1 in the highest inland land with Dahan
 - [ ] **Fathomless Mud:** 2 in highest wetland, 1 in lowest wetland

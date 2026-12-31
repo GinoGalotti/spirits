@@ -62,7 +62,10 @@
     "do": "Reclaim every turn and play a full hand with the innate on."
    }
   ],
-  "then": "Never pay for Raging Storm while it would cost you the innate."
+  "then": "Never pay for Raging Storm while it would cost you the innate.",
+  "trust": 5,
+  "gain": 30,
+  "style": true
  },
  {
   "id": "lightnings-swift-strike-double-top-then-burst",
@@ -105,7 +108,7 @@
   ],
   "then": "Then loop reclaim and burst. Destroying towns before they build is worth more than killing explorers.",
   "trust": 1,
-  "gain": 9
+  "gain": 8
  },
  {
   "id": "lightnings-swift-strike-sparking-sparking-aim-the-innate-early",
@@ -149,7 +152,7 @@
   ],
   "then": "Free fire cards first, sun second.",
   "trust": 1,
-  "gain": 11
+  "gain": 14
  },
  {
   "id": "river-surges-in-sunlight-double-bottom",
@@ -192,8 +195,8 @@
    }
   ],
   "then": "Keep one sacred site in the middle of the board. Majors only if the game drags on.",
-  "trust": 2,
-  "gain": 11
+  "trust": 3,
+  "gain": 12
  },
  {
   "id": "river-surges-in-sunlight-travel-travel-bounty-engine",
@@ -237,8 +240,8 @@
    }
   ],
   "then": "Stay on the bottom track until the innate is at its middle level each turn.",
-  "trust": 4,
-  "gain": 19
+  "trust": 2,
+  "gain": 12
  },
  {
   "id": "river-surges-in-sunlight-major-version",
@@ -329,7 +332,7 @@
   ],
   "then": "When you can skip a reclaim, around turn 7 to 9, take a major and forget Flash Floods.",
   "trust": 5,
-  "gain": 12
+  "gain": 13
  },
  {
   "id": "vital-strength-of-the-earth-slow-and-heavy",
@@ -1036,8 +1039,9 @@
    }
   ],
   "then": "Free cards with sun, plant and fire. Four plays is the goal.",
-  "trust": 2,
-  "gain": 13
+  "trust": 3,
+  "gain": 18,
+  "style": true
  },
  {
   "id": "serpent-slumbering-beneath-the-island-wake-slowly-spend-big",
@@ -1078,7 +1082,8 @@
   ],
   "then": "Reclaim next. Against England save four energy on turn 2 for a bigger major on turn 3.",
   "trust": 2,
-  "gain": 10
+  "gain": 15,
+  "style": true
  },
  {
   "id": "vengeance-as-a-burning-plague-lose-a-little-hit-a-lot",
@@ -1160,7 +1165,7 @@
   ],
   "then": "Then growth 3 and 2 in turn. Collapse when the eruption empties two lands.",
   "trust": 4,
-  "gain": 20
+  "gain": 18
  },
  {
   "id": "shifting-memory-of-ages-elements-in-the-bank",
@@ -1203,7 +1208,8 @@
   ],
   "then": "Defend with the Tactics innate until the majors arrive.",
   "trust": 1,
-  "gain": 6
+  "gain": 21,
+  "style": true
  },
  {
   "id": "stones-unyielding-defiance-straight-top",
@@ -1376,7 +1382,7 @@
   ],
   "then": "Coast is out of reach, so leave it to Dahan or a friend.",
   "trust": 3,
-  "gain": 19
+  "gain": 20
  },
  {
   "id": "lure-of-the-deep-wilderness-plan-b-energy-first",
@@ -1470,8 +1476,8 @@
    }
   ],
   "then": "One element growth and one card growth in each two turns.",
-  "trust": 5,
-  "gain": 10
+  "trust": 2,
+  "gain": 8
  },
  {
   "id": "lure-of-the-deep-wilderness-early-major",
@@ -1524,7 +1530,10 @@
     "play": [],
     "do": "The major and two more cards."
    }
-  ]
+  ],
+  "trust": 2,
+  "gain": 12,
+  "style": true
  },
  {
   "id": "many-minds-move-as-one-beasts-everywhere",
@@ -1564,7 +1573,10 @@
     "do": "Reclaim. Free cards that use beasts."
    }
   ],
-  "then": "Forget Swarm if you take a major. Decide between majors and minors around turn 5."
+  "then": "Forget Swarm if you take a major. Decide between majors and minors around turn 5.",
+  "trust": 2,
+  "gain": 4,
+  "style": true
  },
  {
   "id": "many-minds-move-as-one-major-version",
@@ -1603,7 +1615,10 @@
     "play": [],
     "do": "More plays, then a second major."
    }
-  ]
+  ],
+  "trust": 1,
+  "gain": 8,
+  "style": true
  },
  {
   "id": "many-minds-move-as-one-full-bottom",
@@ -1880,7 +1895,10 @@
     "do": "Spread, so an open way reaches every part of the island."
    }
   ],
-  "then": "Hold until the major can remove the last cities or towns at your terror level. Then pay the presence and finish."
+  "then": "Hold until the major can remove the last cities or towns at your terror level. Then pay the presence and finish.",
+  "trust": 1,
+  "gain": 20,
+  "style": true
  },
  {
   "id": "finder-of-paths-unseen-top-and-one-early-major",
@@ -1922,7 +1940,8 @@
   ],
   "then": "Top, top, bottom, then whatever pays for the major.",
   "trust": 1,
-  "gain": 27
+  "gain": 20,
+  "style": true
  },
  {
   "id": "devouring-teeth-lurk-underfoot-bite-one-land-a-turn",
@@ -2046,7 +2065,7 @@
    }
   ],
   "trust": 1,
-  "gain": 13
+  "gain": 11
  },
  {
   "id": "rising-heat-of-stone-and-sand-three-plays-by-turn-2",
@@ -2086,7 +2105,9 @@
     "play": [],
     "do": "Four plays and earth from the top."
    }
-  ]
+  ],
+  "trust": 2,
+  "gain": 6
  },
  {
   "id": "sun-bright-whirlwind-blow-it-all-away",
@@ -2245,9 +2266,7 @@
     "play": [],
     "do": "Three plays, warn every turn."
    }
-  ],
-  "trust": 1,
-  "gain": 8
+  ]
  },
  {
   "id": "relentless-gaze-of-the-sun-stack-and-repeat",
@@ -2456,9 +2475,7 @@
     "do": "A major here if energy allows."
    }
   ],
-  "then": "Favors Called Due with Concealing Shadows handles a full land: the Dahan survive and the fear is large.",
-  "trust": 3,
-  "gain": 5
+  "then": "Favors Called Due with Concealing Shadows handles a full land: the Dahan survive and the fear is large."
  },
  {
   "id": "heart-of-the-wildfire-full-bottom-spread-early",
@@ -2678,8 +2695,9 @@
     "do": "Four plays. A major fits here."
    }
   ],
-  "trust": 2,
-  "gain": 32
+  "trust": 3,
+  "gain": 34,
+  "style": true
  },
  {
   "id": "shroud-of-silent-mist-reclaim-on-turn-2",
@@ -2811,6 +2829,8 @@
     "play": [],
     "do": ""
    }
-  ]
+  ],
+  "trust": 1,
+  "gain": 7
  }
 ]

@@ -31,7 +31,7 @@ npm run survey -- 100 none aspects                 # or: spirits, adversaries
 
 - Compare results with each other. They do not predict a person's win rate.
 - The quick AI looks one turn ahead. The careful AI (`--brain=rolls:8,ahead:8`) plays each option several turns forward and wins clearly more, at seconds per game.
-- The AI is weak against adversary level 4 and up, against France from level 2, and with Fractured Days, Many Minds, Shroud, Wildfire, Finder and Shifting Memory.
+- The AI is weak against adversary level 4 and up, against France from level 2, and with Fractured Days, Many Minds, Shroud, Finder, Wildfire and Dances Up Earthquakes.
 - Event cards are not simulated.
 - Spirits' starting positions were written from memory. Everything else came from community data and card pictures.
 - Aspects marked "rough" leave out part of the printed effect.
