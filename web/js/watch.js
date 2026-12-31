@@ -1,6 +1,6 @@
 // Step through one game on a drawn island.
 import { state, save, config, describeTable } from './store.js';
-import { playOne, ready } from './pool.js';
+import { playOne } from './pool.js';
 import { readReplay, REASONS, LOSS_REASONS } from './engine.js';
 import { tell, readState, invaderCard, landName } from './story.js';
 import { cells, paths, centre, W, H } from './mosaic.js';
@@ -11,21 +11,24 @@ import { ELEMENTS } from './fx.js';
 const FILL = { J: 'var(--jungle)', M: 'var(--mountain)', S: 'var(--sands)', W: 'var(--wetland)' };
 const TERRAIN = { J: 'jungle', M: 'mountain', S: 'sands', W: 'wetland' };
 const PHASE = ['Setup', 'Growth and card plays', 'Fear and ravage', 'Explore', 'Time passes', 'Fast powers done', 'End', 'Power', 'Build'];
+let drawing = 0;
 let game = null, steps = [], at = 0, picked = -1, timer = 0;
 
 export function stopWatch() { clearInterval(timer); timer = 0; }
 
 export async function drawWatch(el) {
   stopWatch();
-  el.innerHTML = '<p class="wait">Playing a game…</p>';
-  await ready;
-  load(state.seed);
+  const now = ++drawing;
+  const slow = state.table.ai === 'careful';
+  el.innerHTML = `<p class="wait">${slow ? 'The careful AI is playing a game. This takes a few seconds, more with two spirits or more…' : 'Playing a game…'}</p>`;
+  const r = await playOne(config(), state.seed);
+  if (now !== drawing || location.hash.slice(1) && location.hash !== '#watch') return;
+  load(state.seed, r);
   frame(el);
 }
-function load(seed) {
+function load(seed, r) {
   state.seed = seed;
   save();
-  const r = playOne(config(), seed);
   game = r.game;
   game.row = r.rows[0];
   steps = readReplay(r.replay, game.size).filter(s => s.events.length || s.tag === 0 || s.tag === 6).map(s => ({ tag: s.tag, view: readState(s.state, game), lines: s.events.map(e => tell(e, game)).filter(Boolean) }));
@@ -54,13 +57,18 @@ function frame(el) {
   $('#next').onclick = () => go(at + 1);
   $('#scrub').oninput = e => go(+e.target.value);
   $('#play').onclick = () => { if (timer) { stopWatch(); $('#play').textContent = 'Play'; } else { if (at >= steps.length - 1) go(0); $('#play').textContent = 'Pause'; timer = setInterval(() => { if (at >= steps.length - 1) { stopWatch(); $('#play').textContent = 'Play'; } else go(at + 1); }, 900); } };
-  const hunt = want => {
-    for (let k = 1; k <= 60; k++) {
-      const seed = state.seed + k;
-      const r = playOne(config(), seed);
-      if (want === null || (r.rows[0].win === 1) === want) { load(seed); at = 0; frame(el); return; }
+  const hunt = async want => {
+    const now = ++drawing, slow = state.table.ai === 'careful';
+    const most = slow ? 12 : 60, by = slow && want !== null ? 4 : 1;
+    stopWatch();
+    if (slow) toast('The careful AI is playing…');
+    for (let k = 1; k <= most; k += by) {
+      const tries = await Promise.all(Array.from({ length: by }, (_, i) => playOne(config(), state.seed + k + i)));
+      if (now !== drawing || !$('#board')) return;
+      const i = tries.findIndex(r => want === null || (r.rows[0].win === 1) === want);
+      if (i >= 0) { load(state.seed + k + i, tries[i]); at = 0; frame(el); return; }
     }
-    toast(`No ${want ? 'win' : 'loss'} in the next 60 games.`);
+    toast(`No ${want ? 'win' : 'loss'} in the next ${most} games.`);
   };
   $('#again').onclick = () => hunt(null);
   $('#loss').onclick = () => hunt(false);

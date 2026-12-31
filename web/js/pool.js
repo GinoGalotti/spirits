@@ -1,10 +1,19 @@
 // Spreads batches of games over workers; falls back to the main thread where workers are blocked.
 import { loadEngine, runBatch } from './engine.js';
+import { compileGame } from './compile.js';
 import { BASE, data } from './store.js';
 
 let engine = null;
 export const ready = loadEngine(BASE.wasm).then(e => { engine = e; return e; });
-export function playOne(cfg, seed) { return runBatch(engine, cfg, data(), { games: 1, seed, log: true }); }
+/** One logged game. A thinking AI takes seconds, so it plays in a worker where there is one. */
+export async function playOne(cfg, seed) {
+  await ready;
+  if (cfg.brain?.rolls) {
+    await open();
+    if (workers.length) { const out = await batch(cfg, { games: 1, seed, log: true }); return { ...out, game: compileGame(cfg, data(), { games: 1, log: true }) }; }
+  }
+  return runBatch(engine, cfg, data(), { games: 1, seed, log: true });
+}
 
 const size = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1));
 let workers = null;
@@ -77,7 +86,7 @@ export function cancelAll() { queue.forEach(j => j.fail(new Error('stopped'))); 
 
 /** Plays `games` games in chunks, calling `tick` with everything so far. */
 export async function simulate(cfg, games, seed, tick) {
-  const chunk = Math.max(5, Math.min(25, Math.ceil(games / 20)));
+  const chunk = cfg.brain?.rolls ? 1 : Math.max(5, Math.min(25, Math.ceil(games / 20)));
   const total = { rows: [], cards: new Map() };
   const parts = [];
   for (let at = 0; at < games; at += chunk) {

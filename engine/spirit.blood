@@ -28,6 +28,7 @@ pub const K_IFKIND: i32 = 16
 pub const K_IFLOW: i32 = 17
 pub const K_IFHIGH: i32 = 18
 pub const K_MIN: i32 = 19
+pub const K_MOVES: i32 = 20
 
 // ── card statistics ──
 pub const CST: i32 = 6
@@ -43,6 +44,7 @@ pub struct Pick {
     pub v: i32
     pub l: i32
     pub t: i32
+    pub eager: i32
 }
 
 pub fn cards_in_play(m: [i32], p: i32) -> i32 {
@@ -142,6 +144,13 @@ pub fn settle(mut m: [i32], s: i32, p: i32, l: i32) {
     let ge: i32 = track_gain(m, s, p, true)
     let gp: i32 = track_gain(m, s, p, false)
     let regen: bool = spirit_trait(m, p, T_REGEN) > 0 && g(m, q + P_LOST) > 1 && ge < 60 && gp < 60
+    let lean: i32 = g(m, plan(m, p) + PL_LEAN)
+    let order: i32 = (g(m, plan(m, p) + PL_TRACKS) >> (lo(12, g(m, q + P_PLACED)) * 2)) & 3
+    if lean == 1 && ge >= 0 { ge = ge * 3 / 2 }
+    if lean == 2 && gp >= 0 { gp = gp * 3 / 2 }
+    if order == 1 && ge >= 0 { gp = -1 }
+    if order == 2 && gp >= 0 { ge = -1 }
+    inc(mut m, q + P_PLACED, 1)
     if regen || ge < 0 && gp < 0 {
         if g(m, q + P_LOST) <= 0 { return }
         inc(mut m, q + P_LOST, -1)
@@ -385,6 +394,7 @@ pub fn use_power(mut m: [i32], s: i32, p: i32, c: i32, l: i32, t: i32, depth: i3
         put(mut m, s + G_ORIGIN, hi(0, if from < 0 { land } else { from }))
     }
     run_fx(mut m, s, land, card(m, c, K_FX), card(m, c, K_NFX), depth)
+    put(mut m, s + G_EAGER, 0)
     put(mut m, s + G_ACTOR, -1)
     put(mut m, s + G_DREAM, 0)
     put(mut m, s + G_DMGUP, 0)
@@ -413,17 +423,25 @@ pub fn roll_on(mut m: [i32], t: i32) {
 pub fn best_use(mut m: [i32], s: i32, p: i32, c: i32, depth: i32) -> Pick {
     let t: i32 = g(m, C_STATE) + depth * g(m, C_SIZE)
     fork_state(mut m, s, t)
-    let start: i32 = foresee(mut m, t)
-    let out: Pick = Pick { v: 0, l: -1, t: p }
+    let near: bool = weight(m, W_FORESEE) == 0 && g(m, s + G_RESULT) == 0
+    let slot_at: i32 = depth
+    for k in 0..upto(3) { if g(m, C_KNOWN + k) == s { slot_at = 12 + k } }
+    if near && slot_at == depth { remember(mut m, s, depth) }
+    let start: i32 = if near { value_near(m, t, s, slot_at) } else { foresee(mut m, t) }
+    let out: Pick = Pick { v: 0, l: -1, t: p, eager: 0 }
     let kind: i32 = card(m, c, K_TARGET)
     if kind == 0 {
         for l in 0..g(m, C_LANDS) {
             if !land_ok(m, s, p, c, l) { continue }
             if origin_for(m, s, p, c, l) < 0 && !(spirit_trait(m, p, T_DAHANRANGE) == 1 && dahan(m, la(s, l)) > 0 && g(m, pa(s, p) + P_ENERGY) > 0) { continue }
-            fork_state(mut m, s, t)
-            use_power(mut m, t, p, c, l, p, depth + 1)
-            let v: i32 = foresee(mut m, t) - start
-            if v > out.v { out = Pick { v: v, l: l, t: p } }
+            // Powers that move pieces and then pay for it are also tried with every move taken.
+            for eager in 0..upto(1 + card(m, c, K_MOVES)) {
+                fork_state(mut m, s, t)
+                put(mut m, t + G_EAGER, eager)
+                use_power(mut m, t, p, c, l, p, depth + 1)
+                let v: i32 = (if near { value_near(m, t, s, slot_at) } else { foresee(mut m, t) }) - start
+                if v > out.v { out = Pick { v: v, l: l, t: p, eager: eager } }
+            }
         }
         return out
     }
@@ -432,8 +450,8 @@ pub fn best_use(mut m: [i32], s: i32, p: i32, c: i32, depth: i32) -> Pick {
         fork_state(mut m, s, t)
         use_power(mut m, t, p, c, 0, q, depth + 1)
         let soft: i32 = soft_value(m, s, t, q)
-        let v: i32 = foresee(mut m, t) - start + soft
-        if v > out.v { out = Pick { v: v, l: -1, t: q } }
+        let v: i32 = (if near { value_near(m, t, s, slot_at) } else { foresee(mut m, t) }) - start + soft
+        if v > out.v { out = Pick { v: v, l: -1, t: q, eager: 0 } }
     }
     out
 }
@@ -556,7 +574,12 @@ pub fn gain_power(mut m: [i32], s: i32, p: i32, n: i32, kind: i32) {
             }
         }
         let rich: i32 = energy_income(m, s, p) * 2 + g(m, pa(s, p) + P_ENERGY)
-        let major: bool = kind == 2 || kind == 0 && owned >= 5 && majors < 3 && rich >= 7 + majors * 3
+        let draft: i32 = g(m, plan(m, p) + PL_DRAFT)
+        let line: i32 = script(m, s, p)
+        let wish: i32 = if line >= 0 { (g(m, line + 2) >> (lo(12, g(m, pa(s, p) + P_GAINED)) * 2)) & 3 } else { 0 }
+        inc(mut m, pa(s, p) + P_GAINED, 1)
+        let ready: bool = if draft == 1 { owned >= 4 && majors < 5 && rich >= 5 + majors * 2 } else if draft == 2 { owned >= 8 && majors < 2 && rich >= 10 } else { owned >= 5 && majors < 3 && rich >= 7 + majors * 3 }
+        let major: bool = kind == 2 || kind == 0 && (if wish != 0 { wish == 2 } else { ready })
         let which: i32 = if major { 1 } else { 0 }
         let best: i32 = -1
         let score: i32 = -99999999
@@ -598,6 +621,8 @@ pub fn plan_cards(mut m: [i32], s: i32, p: i32, depth: i32) -> i32 {
         put(mut m, later + G_RAV + k, g(m, lb + k))
         put(mut m, lb + k, 0)
     }
+    hold_known(mut m, 0, s)
+    hold_known(mut m, 1, later)
     let all: bool = g(m, q + P_MARK) == 1
     let some: i32 = g(m, q + P_RECLAIM)
     let n: i32 = 0
@@ -634,6 +659,7 @@ pub fn plan_cards(mut m: [i32], s: i32, p: i32, depth: i32) -> i32 {
         put(mut m, top + k * 2, -1)
         put(mut m, top + k * 2 + 1, -99999999)
     }
+    let line: i32 = script(m, s, p)
     let total: i32 = 1 << n
     let hand: i32 = 0
     for k in 0..n { if g(m, w + k * 4 + 3) == 0 { hand += 1 } }
@@ -652,7 +678,10 @@ pub fn plan_cards(mut m: [i32], s: i32, p: i32, depth: i32) -> i32 {
             }
         }
         if used > plays || cost > energy || back > some { continue }
-        for k in 0..n { if (set >> k) & 1 == 1 { card_elements(mut m, s, p, g(m, slot(m, p, g(m, w + k * 4))), 1) } }
+        for k in 0..n { if (set >> k) & 1 == 1 {
+            card_elements(mut m, s, p, g(m, slot(m, p, g(m, w + k * 4))), 1)
+            if line >= 0 { for i in 3..upto(8) { if g(m, line + i) == g(m, slot(m, p, g(m, w + k * 4))) + 1 { v += g(m, plan(m, p) + PL_WISH) } } }
+        } }
         v += innates_value(mut m, s, later, p, cache, depth + 1)
         for k in 0..n { if (set >> k) & 1 == 1 { card_elements(mut m, s, p, g(m, slot(m, p, g(m, w + k * 4))), -1) } }
         v += (energy - cost) * weight(m, W_ENERGY)
@@ -677,6 +706,8 @@ pub fn plan_cards(mut m: [i32], s: i32, p: i32, depth: i32) -> i32 {
             put(mut m, top + at * 2 + 1, v)
         }
     }
+    hold_known(mut m, 0, -1)
+    hold_known(mut m, 1, -1)
     put(mut m, w + 60, best_mask)
     put(mut m, w + 61, n)
     put(mut m, w + 62, hand)

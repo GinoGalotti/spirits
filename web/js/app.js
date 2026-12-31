@@ -3,11 +3,12 @@ import { drawTable, bindTable, onTable } from './table.js';
 import { drawWatch, stopWatch } from './watch.js';
 import { drawSimulate } from './simulate.js';
 import { drawDraft } from './draft.js';
+import { drawScripts } from './scripts.js';
 import { drawWorkshop } from './workshop.js';
 import { drawGuide } from './guide.js';
 import { $, $$, toast } from './dom.js';
 
-const VIEWS = { watch: drawWatch, simulate: drawSimulate, draft: drawDraft, workshop: drawWorkshop, guide: drawGuide };
+const VIEWS = { watch: drawWatch, simulate: drawSimulate, draft: drawDraft, scripts: drawScripts, workshop: drawWorkshop, guide: drawGuide };
 function route() {
   const name = location.hash.slice(1);
   const view = name in VIEWS ? name : 'watch';

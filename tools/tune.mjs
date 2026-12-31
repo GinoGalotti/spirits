@@ -1,4 +1,4 @@
-// Self-play tuning of the AI weights: an evolution search over many match-ups at once, on all cores.
+// Self-play tuning of the AI weights: moves one weight at a time over many match-ups at once, on all cores.
 // node tools/tune.mjs [minutes] [games per match-up]   prints the best weights as JSON
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { readFileSync } from 'node:fs';
@@ -6,11 +6,16 @@ import { availableParallelism } from 'node:os';
 import { WEIGHTS } from '../web/js/compile.js';
 
 const MATCHES = (process.env.MATCHES || [
-  'lightning none', 'river none', 'shadows none', 'vital none', 'thunderspeaker none', 'a-spread none', 'ocean none', 'bringer none', 'sharp none', 'heart none',
-  'serpent none', 'vengeance none', 'volcano none', 'shifting none', 'stone none', 'fractured none', 'lure none', 'many none', 'shroud none', 'downpour none', 'finder none',
-  'keeper prussia:4', 'starlight prussia:3', 'grinning sweden:4', 'eyes england:3', 'fathomless france:3', 'devouring russia:3', 'ember scotland:3',
-  'breath none', 'dances none', 'hearth none', 'relentless none', 'wandering none', 'wounded none',
-  'river,lightning prussia:2', 'shadows,vital none', 'lightning,ocean england:1', 'thunderspeaker,vital sweden:2',
+  'lightnings-swift-strike prussia:2', 'river-surges-in-sunlight sweden:2', 'shadows-flicker-like-flame scotland:2', 'vital-strength-of-the-earth england:1',
+  'thunderspeaker prussia:0', 'a-spread-of-rampant-green sweden:2', 'oceans-hungry-grasp scotland:2', 'bringer-of-dreams-and-nightmares england:1',
+  'sharp-fangs-behind-the-leaves prussia:0', 'keeper-of-the-forbidden-wilds sweden:2', 'heart-of-the-wildfire france:1', 'serpent-slumbering-beneath-the-island england:1',
+  'vengeance-as-a-burning-plague prussia:0', 'volcano-looming-high sweden:0', 'shifting-memory-of-ages none', 'stones-unyielding-defiance england:1',
+  'fractured-days-split-the-sky none', 'starlight-seeks-its-form sweden:2', 'grinning-trickster-stirs-up-trouble france:1', 'lure-of-the-deep-wilderness england:0',
+  'many-minds-move-as-one none', 'shroud-of-silent-mist none', 'downpour-drenches-the-world france:1', 'finder-of-paths-unseen none',
+  'devouring-teeth-lurk-underfoot prussia:2', 'eyes-watch-from-the-trees sweden:2', 'fathomless-mud-of-the-swamp scotland:2', 'rising-heat-of-stone-and-sand england:1',
+  'sun-bright-whirlwind prussia:2', 'breath-of-darkness-down-your-spine sweden:2', 'dances-up-earthquakes france:1', 'ember-eyed-behemoth england:1',
+  'hearth-vigil none', 'relentless-gaze-of-the-sun sweden:0', 'towering-roots-of-the-jungle france:1', 'wandering-voice-keens-delirium england:1',
+  'wounded-waters-bleeding prussia:2', 'river,lightning prussia:3', 'shadows,vital sweden:2', 'thunderspeaker,ocean england:1',
 ].join('|')).split('|').map(m => m.split(' '));
 
 if (!isMainThread) {
@@ -19,12 +24,12 @@ if (!isMainThread) {
   parentPort.on('message', ({ id, w, k, seed }) => {
     const [who, vs] = MATCHES[k];
     let score = 0;
-    const { rows } = runBatch(engine, config(who, vs, { cfg: { weights: w } }), data, { games: workerData.games, seed });
+    const { rows } = runBatch(engine, config(who, vs, { free: true, cfg: { weights: w } }), data, { games: workerData.games, seed });
     for (const r of rows) score += r.win ? 1 : Math.min(r.turns, 12) * 0.015;
     parentPort.postMessage({ id, k, score: score / rows.length });
   });
 } else {
-  const minutes = +(process.argv[2] || 5), games = +(process.argv[3] || 16);
+  const minutes = +(process.argv[2] || 5), games = +(process.argv[3] || 36);
   const pool = Array.from({ length: +process.env.CORES || availableParallelism() }, () => new Worker(new URL(import.meta.url), { workerData: { games } }));
   const waiting = new Map();
   const queue = [];
@@ -42,18 +47,28 @@ if (!isMainThread) {
   const from = process.env.START ? JSON.parse(process.env.START) : {};
   const mean = Object.fromEntries(names.map(n => [n, from[n] ?? tuned[n] ?? WEIGHTS[n][1]]));
   const whole = () => Object.fromEntries(names.map(n => [n, Math.round(mean[n])]));
-  let sigma = +(process.env.SIGMA || 0.3);
-  const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  // One weight at a time, up and down, keeping a change only when it wins on two separate sets of seeds.
   const end = Date.now() + minutes * 60000;
-  console.log('start', (await score(whole(), 900001, minutes === 0)).toFixed(4));
-  for (let gen = 1; Date.now() < end; gen++) {
-    const pop = Array.from({ length: 10 }, () => Object.fromEntries(names.map(n => [n, fixed.has(n) ? mean[n] : Math.max(0, Math.round(mean[n] * Math.exp(sigma * gauss())))])));
-    const s = await Promise.all(pop.map(w => score(w, 1000 + gen * 977)));
-    const order = pop.map((w, i) => [s[i], w]).sort((a, b) => b[0] - a[0]).slice(0, 4);
-    for (const n of names) if (!fixed.has(n)) mean[n] = Math.exp(order.reduce((t, [, w], i) => t + [0.45, 0.28, 0.17, 0.1][i] * Math.log(Math.max(1, w[n])), 0));
-    sigma = Math.max(0.1, sigma * 0.97);
-    if (gen % 5 === 0) console.log(gen, 'held-out', (await score(whole(), 900001)).toFixed(4), 'best', order[0][0].toFixed(3));
+  let best = await score(whole(), 1), check = await score(whole(), 500001, minutes === 0);
+  console.log('start', best.toFixed(4), check.toFixed(4));
+  const step = +(process.env.STEP || 1.6);
+  for (let k = +(process.env.FROM || 0); Date.now() < end; k++) {
+    const n = names[k % names.length];
+    if (fixed.has(n)) continue;
+    const old = mean[n];
+    for (const to of [Math.round(old * step), Math.round(old / step)]) {
+      if (to === old) continue;
+      mean[n] = to;
+      const s = await score(whole(), 1);
+      if (s > best + 0.004) {
+        const c = await score(whole(), 500001);
+        console.log(n, old, '->', to, s.toFixed(4), c.toFixed(4), c > check ? 'kept' : 'no');
+        if (c > check) { best = s; check = c; break; }
+      }
+      mean[n] = old;
+    }
   }
+  console.log('end', best.toFixed(4), check.toFixed(4));
   console.log(JSON.stringify(whole()));
   process.exit(0);
 }

@@ -804,6 +804,53 @@
     }
     return out;
   }
+  var LEANS = { top: 1, bottom: 2 };
+  var DRAFTS = { major: 1, minor: 2 };
+  function readLine(spirit, text) {
+    const hit = /^\s*G?\s*([\d|]+)\s*([TtBb]*)\s*([mM]*)\s*$/.exec(text || "");
+    if (!hit) throw new FxError(`cannot read "${text}": write it like G2BB or G3T m`);
+    const parts = hit[1].split("|");
+    const picks = [];
+    let at = 0;
+    for (const g of spirit.growth) {
+      const list = g.options.length === g.pick ? g.options.map((_, k) => k + 1) : [...parts.shift() || ""].map(Number);
+      if (list.length !== g.pick || new Set(list).size !== list.length || list.some((k) => !(k >= 1 && k <= g.options.length))) throw new FxError(`"${text}": this spirit picks ${g.pick} of ${g.options.length} here`);
+      picks.push(...list.map((k) => at + k - 1));
+      at += g.options.length;
+    }
+    if (parts.length) throw new FxError(`"${text}" names too many growth groups`);
+    return { picks, tracks: hit[2].toUpperCase(), gain: hit[3] };
+  }
+  function planWords(spirit, script, follow, wish, cardIndex) {
+    const out = Array(128).fill(0);
+    if (!script || !follow) return out;
+    out[0] = LEANS[script.lean] || 0;
+    out[1] = DRAFTS[script.draft] || 0;
+    out[2] = Math.min(8, script.turns.length);
+    out[4] = follow;
+    out[5] = wish;
+    script.turns.slice(0, 8).forEach((t, k) => {
+      const row = 16 + k * 8;
+      const line = t.growth ? readLine(spirit, t.growth) : { picks: [], tracks: "", gain: "" };
+      out[row] = line.picks.reduce((a, x) => a | 1 << x, 0);
+      [...line.tracks].forEach((c, i) => {
+        out[row + 1] |= ({ T: 1, B: 2 }[c] || 0) << i * 2;
+      });
+      [...line.gain].forEach((c, i) => {
+        out[row + 2] |= ({ m: 1, M: 2 }[c] || 0) << i * 2;
+      });
+      (t.play || []).slice(0, 5).forEach((name, i) => {
+        const c = cardIndex(name);
+        if (c === void 0) throw new FxError(`no card called "${name}"`);
+        out[row + 3 + i] = c + 1;
+      });
+    });
+    return out;
+  }
+  function movesFirst(rows) {
+    const k = rows.findIndex((r) => (r[0] === 6 || r[0] === 7) && r[6] !== 1);
+    return k >= 0 && rows.slice(k + 1).some((r) => r[0] === 60 || r[0] === 63 || r[0] <= 5) ? 1 : 0;
+  }
   function growthCost(text) {
     let have = 0, need = 0;
     for (const [op, n] of compileFx(text, { land: false })) if (op === 14) {
@@ -837,6 +884,7 @@
     const cards = [], index = /* @__PURE__ */ new Map();
     const banned = new Set(cfg.ban || []);
     const byId = new Map(data.cards.map((c) => [c.id, c]));
+    const byName = new Map(data.cards.map((c) => [c.name.toLowerCase(), c.id]));
     const addCard = (c) => {
       if (!index.has(c.id)) {
         index.set(c.id, cards.length);
@@ -884,7 +932,7 @@
         cond ? c.far ? 1 : 2 : 0,
         ...cond ? packElements(parseNeed(cond)) : [0, 0],
         t.min,
-        0,
+        movesFirst(fxRows.slice(at2, at2 + len)),
         0,
         0,
         0
@@ -1031,6 +1079,16 @@
     head[23] = room(16 + 5 * 160);
     head[25] = room(cards.length * 6);
     head[36] = room(2048);
+    const brain = { rolls: 0, ahead: 2, width: 5, simThink: 0, ...cfg.brain };
+    head[38] = block(spirits.flatMap((s, p) => guard(`${s.name} script`, () => planWords(s, cfg.scripts?.[p], brain.follow ?? 1, brain.wish ?? 100, (name) => index.get(byId.has(name) ? name : byName.get(name.toLowerCase()))))));
+    head[40] = room(size + n * 64 * 3 + 16 + 5 * 160 + cards.length * 6 + 8);
+    head[41] = room(256);
+    head[46] = room(N * 16);
+    head[47] = head[48] = head[49] = -1;
+    head[42] = brain.rolls;
+    head[43] = brain.ahead;
+    head[44] = brain.width;
+    head[45] = brain.simThink;
     head[2] = room(size * 16);
     head[24] = room(games * 12);
     head[26] = room(log);
@@ -1081,7 +1139,7 @@
     }
     try {
       const r = runBatch(engine, m.cfg, m.data, m.opt);
-      self.postMessage({ id: m.id, out: { rows: r.rows, cards: r.cards.filter((c) => c.held || c.used || c.seen) } });
+      self.postMessage({ id: m.id, out: { rows: r.rows, cards: r.cards.filter((c) => c.held || c.used || c.seen), replay: r.replay } });
     } catch (x) {
       self.postMessage({ id: m.id, error: x.message });
     }

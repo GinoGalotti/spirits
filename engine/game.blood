@@ -81,6 +81,19 @@ priv fn commit(mut m: [i32], s: i32, p: i32, chosen: i32) {
     }
 }
 
+/// How many of this turn's scripted cards a chosen set plays.
+priv fn wanted(m: [i32], s: i32, p: i32, set: i32) -> i32 {
+    let line: i32 = script(m, s, p)
+    if line < 0 { return 0 }
+    let w: i32 = g(m, C_WORK)
+    let n: i32 = 0
+    for k in 0..g(m, w + 61) {
+        if (set >> k) & 1 == 0 { continue }
+        for i in 3..upto(8) { if g(m, line + i) == g(m, slot(m, p, g(m, w + k * 4))) + 1 { n += 1 } }
+    }
+    n
+}
+
 /// Values one growth choice (`picks` < 0 when growth is done) and leaves its best card set in the work area.
 priv fn think(mut m: [i32], s: i32, p: i32, picks: i32) -> i32 {
     let trial: i32 = g(m, C_STATE) + g(m, C_SIZE)
@@ -111,7 +124,7 @@ priv fn think(mut m: [i32], s: i32, p: i32, picks: i32) -> i32 {
         }
         let rest: i32 = g(m, w + 62)
         for k in 0..g(m, w + 61) { if (set >> k) & 1 == 1 && g(m, w + k * 4 + 3) == 0 { rest -= 1 } }
-        let r: i32 = value(m, trial) + v + lo(rest, 6) * weight(m, W_HAND) - hi(0, want - rest) * weight(m, W_DRY)
+        let r: i32 = value(m, trial) + v + wanted(m, s, p, set) * g(m, plan(m, p) + PL_WISH) + lo(rest, 6) * weight(m, W_HAND) - hi(0, want - rest) * weight(m, W_DRY)
         for k in 0..words { put(mut m, g(m, C_SLOTS) + k, g(m, w + 400 + k)) }
         if r > best {
             best = r
@@ -122,7 +135,253 @@ priv fn think(mut m: [i32], s: i32, p: i32, picks: i32) -> i32 {
     best
 }
 
+// ── playing ahead ──
+// The board score sees one turn. To plan further, the engine saves the real game, plays each
+// promising turn forward several times with the unknown decks reshuffled, and keeps the best.
+
+priv fn save_words(m: [i32]) -> i32 { g(m, C_WORK) - g(m, C_SLOTS) }
+
+priv fn save_game(mut m: [i32], s: i32) {
+    let to: i32 = g(m, C_SAVE)
+    let n: i32 = g(m, C_SIZE)
+    copy_words(mut m, s, to, n)
+    let k: i32 = save_words(m)
+    let from: i32 = g(m, C_SLOTS)
+    copy_words(mut m, from, to + n, k)
+    put(mut m, to + n + k, g(m, C_RNG))
+}
+
+priv fn load_game(mut m: [i32], s: i32) {
+    let from: i32 = g(m, C_SAVE)
+    let n: i32 = g(m, C_SIZE)
+    copy_words(mut m, from, s, n)
+    let k: i32 = save_words(m)
+    let to: i32 = g(m, C_SLOTS)
+    copy_words(mut m, from + n, to, k)
+    put(mut m, C_RNG, g(m, from + n + k))
+}
+
+/// Reshuffles everything a player at the table could not know.
+priv fn hide(mut m: [i32], s: i32, r: i32) {
+    put(mut m, C_RNG, (g(m, C_RNG) & 1048575) + r * 7919 + 13)
+    for _w in 0..upto(4) { rnd(mut m, 7) }
+    let d: i32 = g(m, C_DECKS)
+    for w in 0..upto(4) {
+        let at: i32 = g(m, d + w * 2)
+        let n: i32 = g(m, d + w * 2 + 1)
+        if at < n { shuffle(mut m, d + 16 + w * 160 + at, n - at) }
+    }
+    let deck: i32 = d + 16 + 4 * 160
+    let first: i32 = g(m, s + G_DPOS)
+    let last: i32 = g(m, d + 9)
+    for i in first..last {
+        let j: i32 = first + rnd(mut m, last - first)
+        let a: i32 = g(m, deck + i)
+        let b: i32 = g(m, deck + j)
+        if a >> 10 == b >> 10 {
+            put(mut m, deck + i, b)
+            put(mut m, deck + j, a)
+        }
+    }
+}
+
+/// How a played-ahead game went. Wins sort above everything, then the board, then how long it held.
+priv fn verdict(m: [i32], s: i32, start: i32) -> i32 {
+    let turn: i32 = g(m, s + G_TURN)
+    if g(m, s + G_RESULT) == 1 { return 4000 - turn * 60 }
+    if g(m, s + G_RESULT) == 2 { return turn * 60 - 4000 }
+    let tracks: i32 = 0
+    for p in 0..g(m, C_PLAYERS) { tracks += tracks_value(m, s, p) }
+    hi(-2500, lo(2500, (value(m, s) + tracks - start) / 2))
+}
+
+/// Plays a short list ahead and returns the winner's place in it. Every round uses the same futures
+/// for each candidate, then drops the weaker half, so most of the time goes to close calls.
+/// Rows of three words at `c`: growth picks and track order, or a card set when `cards`.
+priv fn playoff(mut m: [i32], s: i32, p: i32, n: i32, cards: bool, start: i32) -> i32 {
+    let c: i32 = g(m, C_CAND)
+    let think_now: i32 = weight(m, W_THINK)
+    save_game(mut m, s)
+    put(mut m, C_SIM, 1)
+    put(mut m, g(m, C_WEIGHTS) + W_THINK, g(m, C_SIMTHINK))
+    for k in 0..n {
+        put(mut m, c + 120 + k, 0)
+        put(mut m, c + 140 + k, 1)
+    }
+    let alive: i32 = n
+    let first: i32 = 0
+    let rolls: i32 = g(m, C_ROLLS)
+    while alive > 1 && first < rolls * 4 {
+        for k in 0..n {
+            if g(m, c + 140 + k) == 0 { continue }
+            let a: i32 = g(m, c + k * 3)
+            let b: i32 = g(m, c + k * 3 + 1)
+            inc(mut m, c + 120 + k, if cards { try_line(mut m, s, p, 0, 0, a, start, first, rolls) } else { try_line(mut m, s, p, a, b, -1, start, first, rolls) })
+        }
+        first += rolls
+        let keep: i32 = (alive + 1) / 2
+        while alive > keep {
+            let worst: i32 = -1
+            for k in 0..n { if g(m, c + 140 + k) == 1 && (worst < 0 || g(m, c + 120 + k) <= g(m, c + 120 + worst)) { worst = k } }
+            put(mut m, c + 140 + worst, 0)
+            alive -= 1
+        }
+    }
+    let best: i32 = 0
+    for k in 0..n { if g(m, c + 140 + k) == 1 && (g(m, c + 140 + best) == 0 || g(m, c + 120 + k) > g(m, c + 120 + best)) { best = k } }
+    load_game(mut m, s)
+    put(mut m, C_SIM, 0)
+    put(mut m, g(m, C_WEIGHTS) + W_THINK, think_now)
+    best
+}
+
+/// Total verdict of one candidate. `set` < 0 tries a growth choice, otherwise a set of cards.
+priv fn try_line(mut m: [i32], s: i32, p: i32, picks: i32, tracks: i32, set: i32, start: i32, first: i32, rolls: i32) -> i32 {
+    let total: i32 = 0
+    let until: i32 = g(m, s + G_TURN) + g(m, C_AHEAD)
+    let line: i32 = plan(m, p) + PL_TRACKS
+    for r in first..first + rolls {
+        load_game(mut m, s)
+        hide(mut m, s, r)
+        if set < 0 {
+            put(mut m, line, tracks)
+            grow(mut m, s, p, picks, 1)
+            put(mut m, line, 0)
+            play_hand(mut m, s, p, -1)
+        } else { play_hand(mut m, s, p, set) }
+        turn_from(mut m, s, p + 1)
+        while g(m, s + G_RESULT) == 0 && g(m, s + G_TURN) < until {
+            inc(mut m, s + G_TURN, 1)
+            if g(m, s + G_TURN) > rule(m, R_MAXTURN) {
+                finish(mut m, s, 2, 5)
+                break
+            }
+            turn_from(mut m, s, 0)
+        }
+        total += verdict(m, s, start)
+    }
+    total
+}
+
+/// Commits to a set of cards (or picks one when `set` < 0) and settles what is left of reclaiming.
+priv fn play_hand(mut m: [i32], s: i32, p: i32, set: i32) {
+    let _v: i32 = think(mut m, s, p, -1)
+    let w: i32 = g(m, C_WORK)
+    let chosen: i32 = if set < 0 { g(m, w + 60) } else { set }
+    // Reclaim-one left over after planning picks up the best card still in the discard.
+    let spare: i32 = g(m, pa(s, p) + P_RECLAIM)
+    for k in 0..g(m, w + 61) { if (chosen >> k) & 1 == 1 { spare -= g(m, w + k * 4 + 3) } }
+    commit(mut m, s, p, chosen)
+    if spare > 0 { reclaim_some(mut m, s, p, spare) }
+    put(mut m, pa(s, p) + P_RECLAIM, 0)
+    if spirit_trait(m, p, T_PREDATOR) > 0 { predator(mut m, s, p) }
+}
+
+/// Files a candidate into the short list, best score first.
+priv fn shortlist(mut m: [i32], n: i32, a: i32, b: i32, v: i32) -> i32 {
+    let c: i32 = g(m, C_CAND)
+    let width: i32 = g(m, C_WIDTH)
+    let at: i32 = n
+    while at > 0 && g(m, c + at * 3 - 1) < v { at -= 1 }
+    if at >= width { return n }
+    let k: i32 = lo(n, width - 1)
+    while k > at {
+        for x in 0..upto(3) { put(mut m, c + k * 3 + x, g(m, c + k * 3 - 3 + x)) }
+        k -= 1
+    }
+    put(mut m, c + at * 3, a)
+    put(mut m, c + at * 3 + 1, b)
+    put(mut m, c + at * 3 + 2, v)
+    lo(n + 1, width)
+}
+
+/// The same spirit phase, but growth and card plays are chosen by playing each option ahead.
+priv fn careful_phase(mut m: [i32], s: i32, p: i32) {
+    let c: i32 = g(m, C_CAND)
+    let slow_think: i32 = weight(m, W_THINK)
+    let start: i32 = value(m, s)
+    for q in 0..g(m, C_PLAYERS) { start += tracks_value(m, s, q) }
+    let line: i32 = plan(m, p) + PL_TRACKS
+    let n: i32 = 0
+    if g(m, pa(s, p) + P_NOGROW) == 0 {
+        for picks in 1..(1 << growth_options(m, p)) {
+            if !legal_picks(m, p, picks) { continue }
+            for way in 0..upto(4) {
+                let tracks: i32 = match way {
+                    0 => 0,
+                    1 => 0x155,
+                    2 => 0x2aa,
+                    _ => 0x199,
+                }
+                put(mut m, line, tracks)
+                let v: i32 = think(mut m, s, p, picks)
+                put(mut m, line, 0)
+                let trial: i32 = g(m, C_STATE) + g(m, C_SIZE)
+                if v <= -90000000 { break }
+                let placed: i32 = g(m, pa(trial, p) + P_PLACED)
+                if way == 3 && placed < 2 { break }
+                // The unforced order is one of the forced ones, so it only stands in when nothing is placed.
+                if way > 0 || placed == 0 { n = shortlist(mut m, n, picks, tracks, v) }
+                if placed == 0 { break }
+            }
+        }
+    }
+    // The script's own line always gets a hearing.
+    let told: i32 = script(m, s, p)
+    if told >= 0 && n > 0 && g(m, told) != 0 && legal_picks(m, p, g(m, told)) {
+        put(mut m, line, g(m, told + 1))
+        let ok: bool = think(mut m, s, p, g(m, told)) > -90000000
+        put(mut m, line, 0)
+        if ok { n = shortlist(mut m, n, g(m, told), g(m, told + 1), 90000000) }
+    }
+    let pick: i32 = 0
+    let order: i32 = 0
+    if n > 0 {
+        let k: i32 = if n > 1 { playoff(mut m, s, p, n, false, start) } else { 0 }
+        pick = g(m, c + k * 3)
+        order = g(m, c + k * 3 + 1)
+    }
+    note(mut m, s, 2, p, pick, 0)
+    put(mut m, line, order)
+    grow(mut m, s, p, pick, 1)
+    put(mut m, line, 0)
+    put(mut m, g(m, C_WEIGHTS) + W_THINK, hi(slow_think, g(m, C_WIDTH)))
+    let _v: i32 = think(mut m, s, p, -1)
+    put(mut m, g(m, C_WEIGHTS) + W_THINK, slow_think)
+    let w: i32 = g(m, C_WORK)
+    let sets: i32 = 0
+    for k in 0..lo(8, g(m, C_WIDTH)) {
+        if g(m, w + 330 + k * 2) < 0 { break }
+        put(mut m, c + k * 3, g(m, w + 330 + k * 2))
+        sets += 1
+    }
+    let hand: i32 = -1
+    if sets > 0 {
+        let k: i32 = if sets > 1 { playoff(mut m, s, p, sets, true, start) } else { 0 }
+        hand = g(m, c + k * 3)
+    }
+    play_hand(mut m, s, p, hand)
+}
+
 priv fn spirit_phase(mut m: [i32], s: i32, p: i32) {
+    let line: i32 = script(m, s, p)
+    let order: i32 = 0
+    let told: bool = line >= 0 && g(m, line) != 0 && g(m, pa(s, p) + P_NOGROW) == 0 && legal_picks(m, p, g(m, line))
+    if g(m, C_ROLLS) > 0 && g(m, C_SIM) == 0 && !(told && g(m, plan(m, p) + PL_FOLLOW) == 2) {
+        careful_phase(mut m, s, p)
+        return
+    }
+    if told {
+        order = g(m, line + 1)
+        if think(mut m, s, p, g(m, line)) > -90000000 {
+            note(mut m, s, 2, p, g(m, line), 0)
+            put(mut m, plan(m, p) + PL_TRACKS, order)
+            grow(mut m, s, p, g(m, line), 1)
+            put(mut m, plan(m, p) + PL_TRACKS, 0)
+            play_hand(mut m, s, p, -1)
+            return
+        }
+    }
     let best: i32 = -99999999
     let pick: i32 = 0
     if g(m, pa(s, p) + P_NOGROW) == 0 {
@@ -137,16 +396,7 @@ priv fn spirit_phase(mut m: [i32], s: i32, p: i32) {
     }
     note(mut m, s, 2, p, pick, 0)
     grow(mut m, s, p, pick, 1)
-    let _v: i32 = think(mut m, s, p, -1)
-    let w: i32 = g(m, C_WORK)
-    let chosen: i32 = g(m, w + 60)
-    // Reclaim-one left over after planning picks up the best card still in the discard.
-    let spare: i32 = g(m, pa(s, p) + P_RECLAIM)
-    for k in 0..g(m, w + 61) { if (chosen >> k) & 1 == 1 { spare -= g(m, w + k * 4 + 3) } }
-    commit(mut m, s, p, chosen)
-    if spare > 0 { reclaim_some(mut m, s, p, spare) }
-    put(mut m, pa(s, p) + P_RECLAIM, 0)
-    if spirit_trait(m, p, T_PREDATOR) > 0 { predator(mut m, s, p) }
+    play_hand(mut m, s, p, -1)
 }
 
 /// What revealed presence tracks are worth beyond this turn.
@@ -180,7 +430,8 @@ priv fn power_phase(mut m: [i32], s: i32, slow: i32, d: i32) {
         if spirit_trait(m, p, T_INCARNA) == 2 && slow == 0 { move_step(mut m, s, p) }
         for _round in 0..upto(24) {
             if g(m, s + G_RESULT) != 0 { return }
-            let best: Pick = Pick { v: 15, l: -1, t: p }
+            hold_known(mut m, 2, s)
+            let best: Pick = Pick { v: 15, l: -1, t: p, eager: 0 }
             let best_card: i32 = -1
             let best_at: i32 = -1
             let best_fast: bool = false
@@ -214,6 +465,7 @@ priv fn power_phase(mut m: [i32], s: i32, slow: i32, d: i32) {
                     best_fast = hurry
                 }
             }
+            hold_known(mut m, 2, -1)
             if best_card < 0 { break }
             if best_at >= 0 { put(mut m, best_at + 2, 1) } else { put(mut m, q + P_USED, g(m, q + P_USED) | (1 << (0 - best_at - 1))) }
             if best_fast { inc(mut m, q + P_FAST, -1) }
@@ -256,6 +508,7 @@ priv fn fire(mut m: [i32], s: i32, p: i32, c: i32, r: Pick, d: i32) {
         inc(mut m, g(m, C_CSTATS) + c * CST + 5, lo(r.v, 3000))
         inc(mut m, g(m, C_CSTATS) + c * CST + 2, 1)
     }
+    put(mut m, s + G_EAGER, r.eager)
     use_power(mut m, s, p, c, r.l, r.t, d)
 }
 
@@ -295,7 +548,7 @@ priv fn again(mut m: [i32], s: i32, p: i32, c: i32, is_card: bool, l: i32, d: i3
             use_power(mut m, t, p, c, l, p, d + 1)
             if value(m, t) - value(m, s) <= (cost + more) * weight(m, W_ENERGY) + 30 { return }
             inc(mut m, q + P_ENERGY, 0 - cost - more)
-            fire(mut m, s, p, c, Pick { v: 0, l: l, t: p }, d)
+            fire(mut m, s, p, c, Pick { v: 0, l: l, t: p, eager: 0 }, d)
             more += 1
         }
     }
@@ -508,6 +761,8 @@ priv fn time_passes(mut m: [i32], s: i32) {
         put(mut m, q + P_MARK, 0)
         put(mut m, q + P_USED, 0)
         put(mut m, q + P_FAR, 0)
+        put(mut m, q + P_PLACED, 0)
+        put(mut m, q + P_GAINED, 0)
         for k in 0..SLOTN {
             if g(m, slot(m, p, k) + 1) == LOC_PLAY { put(mut m, slot(m, p, k) + 1, LOC_DISCARD) }
             put(mut m, slot(m, p, k) + 2, 0)
@@ -570,6 +825,24 @@ priv fn setup(mut m: [i32], s: i32) {
     }
 }
 
+/// Plays the rest of a turn, starting with player `from`'s spirit phase.
+priv fn turn_from(mut m: [i32], s: i32, from: i32) {
+    if from == 0 { put(mut m, s + G_PHASE, 0) }
+    for p in from..g(m, C_PLAYERS) { spirit_phase(mut m, s, p) }
+    snapshot(mut m, s, 1)
+    power_phase(mut m, s, 0, 1)
+    snapshot(mut m, s, 5)
+    if g(m, s + G_RESULT) != 0 { return }
+    invader_phase(mut m, s)
+    snapshot(mut m, s, 3)
+    if g(m, s + G_RESULT) != 0 { return }
+    power_phase(mut m, s, 1, 1)
+    if g(m, s + G_RESULT) != 0 { return }
+    time_passes(mut m, s)
+    check_win(mut m, s)
+    snapshot(mut m, s, 4)
+}
+
 /// Plays one game to the end. Returns 1 for a win.
 priv fn play(mut m: [i32], s: i32) -> i32 {
     setup(mut m, s)
@@ -582,20 +855,7 @@ priv fn play(mut m: [i32], s: i32) -> i32 {
             break
         }
         note(mut m, s, 1, g(m, s + G_TURN), 0, 0)
-        put(mut m, s + G_PHASE, 0)
-        for p in 0..g(m, C_PLAYERS) { spirit_phase(mut m, s, p) }
-        snapshot(mut m, s, 1)
-        power_phase(mut m, s, 0, 1)
-        snapshot(mut m, s, 5)
-        if g(m, s + G_RESULT) != 0 { break }
-        invader_phase(mut m, s)
-        snapshot(mut m, s, 3)
-        if g(m, s + G_RESULT) != 0 { break }
-        power_phase(mut m, s, 1, 1)
-        if g(m, s + G_RESULT) != 0 { break }
-        time_passes(mut m, s)
-        check_win(mut m, s)
-        snapshot(mut m, s, 4)
+        turn_from(mut m, s, 0)
     }
     snapshot(mut m, s, 6)
     if g(m, s + G_RESULT) == 1 { 1 } else { 0 }

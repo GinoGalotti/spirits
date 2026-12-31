@@ -2,11 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { loadEngine, runBatch, readReplay, wilson, REASONS, LOSS_REASONS } from '../web/js/engine.js';
 import { tell, readState } from '../web/js/story.js';
-import { applyAspect } from '../web/js/compile.js';
+import { applyAspect, scriptFor } from '../web/js/compile.js';
 
 const dir = new URL('../web/', import.meta.url);
 const json = f => { try { return JSON.parse(readFileSync(new URL(`data/${f}.json`, dir))); } catch (e) { if (e.code === 'ENOENT') return []; throw e; } };
-export const data = Object.fromEntries(['cards', 'spirits', 'aspects', 'fear', 'blight', 'boards', 'adversaries', 'scenarios', 'weights'].map(f => [f, json(f)]));
+export const data = Object.fromEntries(['cards', 'spirits', 'aspects', 'fear', 'blight', 'boards', 'adversaries', 'scenarios', 'weights', 'scripts'].map(f => [f, json(f)]));
 export const engine = await loadEngine(readFileSync(new URL('engine.wasm', dir)));
 export function config(who, vs = 'none', extra = {}) {
   const spirits = who.split(',').map(w => {
@@ -20,13 +20,14 @@ export function config(who, vs = 'none', extra = {}) {
   const [a, lv = 0] = vs.split(':');
   const table = data.scenarios.find(x => x.id === extra.scenario);
   if (extra.scenario && !table) throw new Error(`no scenario ${extra.scenario}`);
-  return { spirits, boards: [...(extra.boards || 'ABCD')].slice(0, spirits.length), adversary: data.adversaries.find(x => x.id === a), level: +lv, ...(table && { rules: table.rules, setup: table.setup, hooks: table.hooks, deck: table.deck }), ...extra.cfg };
+  const scripts = who.split(',').map((w, k) => (extra.free ? null : scriptFor(data.scripts, spirits[k].id, (w.split('+')[1] && data.aspects.find(x => x.spirit === spirits[k].id && x.id.includes(w.split('+')[1])).id) || '', extra.script)));
+  return { scripts, spirits, boards: [...(extra.boards || 'ABCD')].slice(0, spirits.length), adversary: data.adversaries.find(x => x.id === a), level: +lv, ...(table && { rules: table.rules, setup: table.setup, hooks: table.hooks, deck: table.deck }), ...extra.cfg };
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const flags = Object.fromEntries(process.argv.filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')));
   const [who = 'river', vs = 'none', games = 100] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const t = Date.now();
-  const out = runBatch(engine, config(who, vs, { boards: flags.boards, scenario: flags.scenario }), data, { games: +games, seed: +(flags.seed || 1), log: 'log' in flags });
+  const out = runBatch(engine, config(who, vs, { boards: flags.boards, scenario: flags.scenario, free: 'free' in flags, script: flags.script, cfg: { brain: flags.brain ? Object.fromEntries(flags.brain.split(',').map(x => x.split(':')).map(([k, v]) => [k, +v])) : undefined } }), data, { games: +games, seed: +(flags.seed || 1), log: 'log' in flags });
   const wins = out.rows.filter(r => r.win).length;
   const [p, a, b] = wilson(wins, out.rows.length);
   const avg = k => (out.rows.reduce((s, r) => s + r[k], 0) / out.rows.length).toFixed(1);

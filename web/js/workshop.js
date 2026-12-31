@@ -23,7 +23,7 @@ const item = () => data()[kind].find(x => x.id === id);
 
 export function drawWorkshop(el) {
   if (!item()) id = (state.custom[kind][0] || data()[kind].find(x => x.id !== 'none')).id;
-  el.innerHTML = `<div class="row"><h2 style="flex:1 1 220px">Workshop</h2><div class="chips" id="kinds">${KINDS.map(k => `<button data-kind="${k}"${k === kind ? ' class="go"' : ''}>${LABEL[k]}</button>`).join('')}</div></div>
+  el.innerHTML = `<div class="row"><h2 style="flex:1 1 220px">Workshop</h2><div class="chips" id="kinds">${Object.keys(LABEL).map(k => `<button data-kind="${k}"${k === kind ? ' class="go"' : ''}>${LABEL[k]}</button>`).join('')}</div></div>
   <div class="shop" style="margin-top:18px"><div><button class="go" id="new" style="width:100%">New ${LABEL[kind].slice(0, -1).replace(/ie$/, 'y').toLowerCase().replace('adversarie', 'adversary')}</button>
   <input id="filter" placeholder="Search" aria-label="Search the list" value="${esc(filter)}" style="margin:8px 0"><div class="list" id="list"></div>
   <details><summary>Import or share</summary><p class="small">Paste designs here, or copy yours to send to a friend.</p><textarea id="json" aria-label="Designs as text"></textarea><div class="row" style="margin-top:8px"><button id="imp">Import</button><button id="exp">Copy all mine</button></div></details></div>

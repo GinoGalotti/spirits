@@ -1,0 +1,1817 @@
+[
+ {
+  "id": "lightnings-swift-strike-double-top-then-burst",
+  "spirit": "lightnings-swift-strike",
+  "name": "Double top, then burst",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Bank energy first, then empty your hand every second turn. The innate wants three fire and two air, so the cards you add should carry fire.",
+  "turns": [
+   {
+    "growth": "G2TT",
+    "play": [
+     "Shatter Homesteads",
+     "Harbingers of the Lightning"
+    ],
+    "do": "Break the town that would become a city. Send Dahan where the next ravage lands."
+   },
+   {
+    "growth": "G3B",
+    "play": [
+     "Raging Storm",
+     "Lightning's Boon"
+    ],
+    "do": "Play everything left. The innate is live with one more fire card."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Shatter Homesteads",
+     "Harbingers of the Lightning"
+    ],
+    "do": "Take the cheapest fire and air minor. Set up the innate for next turn."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Five plays from here. Alternate reclaim with a big turn."
+   }
+  ],
+  "then": "Then loop reclaim and burst. Destroying towns before they build is worth more than killing explorers."
+ },
+ {
+  "id": "lightnings-swift-strike-sparking-sparking-aim-the-innate-early",
+  "spirit": "lightnings-swift-strike",
+  "aspect": "sparking",
+  "name": "Sparking: aim the innate early",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "You need one sun, one air and three fire. Point the innate at yourself for the first two turns, then at the land that hurts.",
+  "turns": [
+   {
+    "growth": "G2TT",
+    "play": [
+     "Shatter Homesteads",
+     "Harbingers of the Lightning"
+    ],
+    "do": "Innate on yourself."
+   },
+   {
+    "growth": "G3B",
+    "play": [
+     "Lightning's Boon",
+     "Smite the Land with Fulmination"
+    ],
+    "do": "Play every card you have."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Shatter Homesteads",
+     "Harbingers of the Lightning"
+    ],
+    "do": "Look for a free fire card, ready for a full innate on turn 4."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Everything, with the innate at full strength."
+   }
+  ],
+  "then": "Free fire cards first, sun second."
+ },
+ {
+  "id": "river-surges-in-sunlight-double-bottom",
+  "spirit": "river-surges-in-sunlight",
+  "name": "Double bottom",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Plays first, energy never. River's Bounty pays for itself and grows a Dahan camp that kills what ravages.",
+  "turns": [
+   {
+    "growth": "G2BB",
+    "play": [
+     "Wash Away",
+     "River's Bounty"
+    ],
+    "do": "Push away the pieces that would build a city. Gather two Dahan so River's Bounty adds a third."
+   },
+   {
+    "growth": "G2BB",
+    "play": [
+     "River's Bounty",
+     "Boon of Vigor",
+     "Flash Floods"
+    ],
+    "do": "Reclaim River's Bounty from the track. Three sun and water cards turn on the innate."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Wash Away",
+     "River's Bounty"
+    ],
+    "do": "Take a cheap sun and water minor. Put a sacred site next to the inland lands."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Four or five plays. Drown a land with the innate every turn."
+   }
+  ],
+  "then": "Keep one sacred site in the middle of the board. Majors only if the game drags on."
+ },
+ {
+  "id": "river-surges-in-sunlight-travel-travel-bounty-engine",
+  "spirit": "river-surges-in-sunlight",
+  "aspect": "travel",
+  "name": "Travel: Bounty engine",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Four cheap cards and a reclaim each turn. Energy stays near zero, so events that ask you to pay will hurt.",
+  "turns": [
+   {
+    "growth": "G2BB",
+    "play": [
+     "Wash Away",
+     "River's Bounty"
+    ],
+    "do": "Stop the cities."
+   },
+   {
+    "growth": "G2BB",
+    "play": [
+     "River's Bounty",
+     "Boon of Vigor",
+     "Flash Floods"
+    ],
+    "do": "Reclaim River's Bounty and play the rest."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Wash Away",
+     "River's Bounty"
+    ],
+    "do": "One more cheap card that you are happy to reclaim."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Massive Flooding every turn from here."
+   }
+  ],
+  "then": "Stay on the bottom track until the innate is at its middle level each turn."
+ },
+ {
+  "id": "river-surges-in-sunlight-major-version",
+  "spirit": "river-surges-in-sunlight",
+  "name": "Major version",
+  "lean": "mixed",
+  "draft": "major",
+  "origin": "notes",
+  "idea": "For England, Scotland and Sweden, where pushing is not enough. One early major replaces Flash Floods.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "River's Bounty",
+     "Wash Away"
+    ],
+    "do": "Two energy next turn."
+   },
+   {
+    "growth": "G3B M",
+    "play": [
+     "Boon of Vigor"
+    ],
+    "do": "Take a major and forget Flash Floods. Save energy."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "River's Bounty",
+     "Boon of Vigor"
+    ],
+    "do": "Reclaim, then play the major as soon as you can pay."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "The track gives a card back each turn from here. Alternate with growth 1."
+   }
+  ],
+  "then": "If no major fits water and sun, take a minor and go back to the double bottom plan."
+ },
+ {
+  "id": "shadows-flicker-like-flame-straight-up-top",
+  "spirit": "shadows-flicker-like-flame",
+  "name": "Straight up top",
+  "lean": "top",
+  "draft": "major",
+  "origin": "draft",
+  "idea": "One cheap card a turn while energy climbs, then a major every turn. The Dahan-range rule lets you reach anything.",
+  "turns": [
+   {
+    "growth": "G3T",
+    "play": [
+     "Crops Wither and Fade"
+    ],
+    "do": "Turn a town into an explorer before it builds."
+   },
+   {
+    "growth": "G3T",
+    "play": [
+     "Mantle of Dread"
+    ],
+    "do": "Bank the rest."
+   },
+   {
+    "growth": "G3T",
+    "play": [
+     "Favors Called Due"
+    ],
+    "do": "Fear from a big Dahan camp, if you have one."
+   },
+   {
+    "growth": "G1 M",
+    "play": [],
+    "do": "Play the major. Forget the starting card you like least."
+   }
+  ],
+  "then": "Two presence on the bottom after the first major, then moon and fire majors only."
+ },
+ {
+  "id": "vital-strength-of-the-earth-slow-and-heavy",
+  "spirit": "vital-strength-of-the-earth",
+  "name": "Slow and heavy",
+  "lean": "top",
+  "draft": "major",
+  "origin": "draft",
+  "idea": "Your presence defends by itself, so the opening is about reaching two plays with energy for majors.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Guard the Healing Land"
+    ],
+    "do": "Use a sacred site to hold the first ravage."
+   },
+   {
+    "growth": "G3B",
+    "play": [
+     "A Year of Perfect Stillness",
+     "Draw of the Fruitful Earth"
+    ],
+    "do": "Freeze the worst land and gather Dahan for later."
+   },
+   {
+    "growth": "G1T",
+    "play": [
+     "Guard the Healing Land"
+    ],
+    "do": "Dahan in the defended land strike back."
+   },
+   {
+    "growth": "G2T M",
+    "play": [
+     "Rituals of Destruction"
+    ],
+    "do": "Income of four or more pays for a major each turn."
+   }
+  ],
+  "then": "Stay top. Stillness every reclaim cycle, with majors between."
+ },
+ {
+  "id": "thunderspeaker-energy-spike-then-reclaim-loop",
+  "spirit": "thunderspeaker",
+  "name": "Energy spike, then reclaim loop",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Kill the explorer before it builds, move the Dahan, then hit with everything on turn 2.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Sudden Ambush",
+     "Voice of Thunder"
+    ],
+    "do": "Sudden Ambush is fast: clear an explorer before the build. Send Dahan to the lands that ravage next."
+   },
+   {
+    "growth": "G2TT",
+    "play": [
+     "Words of Warning",
+     "Manifestation of Power and Glory"
+    ],
+    "do": "Gather with the innate first, so Manifestation hits with more Dahan."
+   },
+   {
+    "growth": "G1 mm",
+    "play": [
+     "Words of Warning",
+     "Voice of Thunder"
+    ],
+    "do": "Two minors, sun and fire first. This is the start of the loop."
+   },
+   {
+    "growth": "G3B",
+    "play": [
+     "Manifestation of Power and Glory",
+     "Sudden Ambush"
+    ],
+    "do": "Third play. Attack or defend with Dahan on both sides of the ravage."
+   }
+  ],
+  "then": "Manifestation every other turn. Open air for the fourth play, or keep taking two minors on reclaim."
+ },
+ {
+  "id": "thunderspeaker-town-and-city-on-turn-1",
+  "spirit": "thunderspeaker",
+  "name": "Town and city on turn 1",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "When a town and a city must go on turn 1. Weaker later than the standard opening.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Manifestation of Power and Glory",
+     "Voice of Thunder"
+    ],
+    "do": "Manifestation takes the city. Lead the Furious Assault takes the town."
+   },
+   {
+    "growth": "G2TT",
+    "play": [
+     "Words of Warning",
+     "Sudden Ambush"
+    ],
+    "do": "Defend with Dahan and clear a second land."
+   },
+   {
+    "growth": "G1 mm",
+    "play": [
+     "Manifestation of Power and Glory",
+     "Voice of Thunder"
+    ],
+    "do": "Back to the loop."
+   }
+  ]
+ },
+ {
+  "id": "a-spread-of-rampant-green-extra-play-every-turn",
+  "spirit": "a-spread-of-rampant-green",
+  "name": "Extra play every turn",
+  "lean": "mixed",
+  "draft": "mixed",
+  "origin": "notes",
+  "idea": "Growth gives an extra play, so the bottom track can wait until turn 2. Presence is your shield: give one up at a sacred site to stop a build.",
+  "turns": [
+   {
+    "growth": "G3T m",
+    "play": [
+     "Fields Choked with Growth"
+    ],
+    "do": "Take a cheap plant card. Choke one build."
+   },
+   {
+    "growth": "G2BB",
+    "play": [
+     "Overgrow in a Night",
+     "Stem the Flow of Fresh Water",
+     "Gift of Proliferation"
+    ],
+    "do": "Three cards turn on the innate."
+   },
+   {
+    "growth": "G1B m",
+    "play": [
+     "Fields Choked with Growth",
+     "Stem the Flow of Fresh Water"
+    ],
+    "do": "Reclaim while the board is quiet."
+   },
+   {
+    "growth": "G3B M",
+    "play": [],
+    "do": "Majors from here. Fill the bottom track, then top."
+   }
+  ],
+  "then": "Five on the bottom, then top. Replace the presence you give up."
+ },
+ {
+  "id": "oceans-hungry-grasp-drown-for-energy",
+  "spirit": "oceans-hungry-grasp",
+  "name": "Drown for energy",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Your income is what you drown, so go for plays. Every coastal town pushed in is fear and energy.",
+  "turns": [
+   {
+    "growth": "G2BB",
+    "play": [
+     "Call of the Deeps",
+     "Tidal Boon"
+    ],
+    "do": "Both presence into the sea. Tidal Boon pushes a town in and pays for itself."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Swallow the Land-Dwellers",
+     "Grasping Tide"
+    ],
+    "do": "Third play. Moon and water minors with a push to the coast."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Call of the Deeps",
+     "Tidal Boon"
+    ],
+    "do": "Reclaim and keep the innate at its first level or better."
+   },
+   {
+    "growth": "G2BT",
+    "play": [],
+    "do": "Four plays. Move inland pieces towards the coast."
+   }
+  ],
+  "then": "Stay on plays until four, then earth and water on top for the second innate."
+ },
+ {
+  "id": "bringer-of-dreams-and-nightmares-early-majors-all-fear",
+  "spirit": "bringer-of-dreams-and-nightmares",
+  "name": "Early majors, all fear",
+  "lean": "top",
+  "draft": "major",
+  "origin": "draft",
+  "idea": "Two plays from the start, so go up for energy. Majors that would destroy a lot make fear instead.",
+  "turns": [
+   {
+    "growth": "G4T",
+    "play": [
+     "Predatory Nightmares",
+     "Dreams of the Dahan"
+    ],
+    "do": "Aim at cities: destroying one in a dream is five fear."
+   },
+   {
+    "growth": "G3T m",
+    "play": [
+     "Dread Apparitions",
+     "Call on Midnight's Dream"
+    ],
+    "do": "Defend where the next fear lands. If two Dahan stand there, Call on Midnight's Dream takes a major."
+   },
+   {
+    "growth": "G1 M",
+    "play": [
+     "Predatory Nightmares",
+     "Dreams of the Dahan"
+    ],
+    "do": "A big damage major in moon, air or animal."
+   },
+   {
+    "growth": "G4T",
+    "play": [],
+    "do": "One major and one free card each turn."
+   }
+  ],
+  "then": "You do not remove pieces, so give the worst lands defence or skips."
+ },
+ {
+  "id": "sharp-fangs-behind-the-leaves-bottom-energy-from-growth",
+  "spirit": "sharp-fangs-behind-the-leaves",
+  "name": "Bottom, energy from growth",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Energy is the bottleneck and the top track is slow. Take three energy every other turn and draft cheap plant and animal minors.",
+  "turns": [
+   {
+    "growth": "G23B m",
+    "play": [
+     "Prey on the Builders",
+     "Terrifying Chase"
+    ],
+    "do": "Stop one build. If the new minor has plant or animal, play it when no beasts are in place."
+   },
+   {
+    "growth": "G24B",
+    "play": [
+     "Too Near the Jungle",
+     "Teeth Gleam from Darkness"
+    ],
+    "do": "Third card: your animal minor, for the full Ranging Hunt."
+   },
+   {
+    "growth": "G12B m",
+    "play": [
+     "Prey on the Builders",
+     "Too Near the Jungle"
+    ],
+    "do": "Place every turn from now on."
+   },
+   {
+    "growth": "G24B",
+    "play": [],
+    "do": "Alternate three energy with the reclaim."
+   }
+  ],
+  "then": "Beasts spread out, not stacked. A major only if someone gives you energy."
+ },
+ {
+  "id": "sharp-fangs-behind-the-leaves-early-hunt",
+  "spirit": "sharp-fangs-behind-the-leaves",
+  "name": "Early Hunt",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Only if the first minor has both plant and animal. Stronger turn 2, fewer plays for longer.",
+  "turns": [
+   {
+    "growth": "G23T m",
+    "play": [
+     "Too Near the Jungle",
+     "Teeth Gleam from Darkness"
+    ],
+    "do": "Fear and an early beast."
+   },
+   {
+    "growth": "G24T",
+    "play": [
+     "Prey on the Builders"
+    ],
+    "do": "Your plant and animal minor turns on the Hunt."
+   },
+   {
+    "growth": "G12B m",
+    "play": [
+     "Too Near the Jungle",
+     "Teeth Gleam from Darkness"
+    ],
+    "do": "Back to the bottom track."
+   }
+  ]
+ },
+ {
+  "id": "keeper-of-the-forbidden-wilds-two-suns-then-towering-wrath",
+  "spirit": "keeper-of-the-forbidden-wilds",
+  "name": "Two suns, then Towering Wrath",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Put a wilds where you want to grow next, then empty a land with Towering Wrath on turn 3. Dahan do the early countering.",
+  "turns": [
+   {
+    "growth": "G23T m",
+    "play": [
+     "Boon of Growing Power"
+    ],
+    "do": "Aim for two sun and one plant. Save two energy."
+   },
+   {
+    "growth": "G34T m",
+    "play": [
+     "Sacrosanct Wilderness"
+    ],
+    "do": "A free sun card as well, if you drafted one. The innate keeps placing wilds."
+   },
+   {
+    "growth": "G34BB m",
+    "play": [
+     "Towering Wrath",
+     "Regrow from Roots"
+    ],
+    "do": "Wrath, a cheap plant and fire minor and a plant card. If energy is short, place from the top."
+   },
+   {
+    "growth": "G13B",
+    "play": [],
+    "do": "Reclaim and do it again."
+   }
+  ],
+  "then": "Free cards with sun, plant and fire. Four plays is the goal."
+ },
+ {
+  "id": "heart-of-the-wildfire-fire-on-the-bottom-track",
+  "spirit": "heart-of-the-wildfire",
+  "name": "Fire on the bottom track",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Each fire you uncover makes growth pay more and burns harder where you place. The blight is yours and does not hurt you.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Asphyxiating Smoke"
+    ],
+    "do": "Place next to a town and burn it. Bank the rest."
+   },
+   {
+    "growth": "G3B",
+    "play": [
+     "Flash-Fires",
+     "Threatening Flames"
+    ],
+    "do": "Two plays now. Push what the fire left."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Flame's Fury",
+     "Threatening Flames"
+    ],
+    "do": "Fire and plant minors."
+   },
+   {
+    "growth": "G2B m",
+    "play": [],
+    "do": "Place far away, where the burn does most."
+   }
+  ],
+  "then": "Keep one eye on the blight card. The regrow innate buys time in the late game."
+ },
+ {
+  "id": "serpent-slumbering-beneath-the-island-wake-slowly-spend-big",
+  "spirit": "serpent-slumbering-beneath-the-island",
+  "name": "Wake slowly, spend big",
+  "lean": "mixed",
+  "draft": "major",
+  "origin": "notes",
+  "idea": "Only a few presence may be out until Absorb Essence raises the limit. Gifts give elements, Aegis holds the line, then one big major.",
+  "turns": [
+   {
+    "growth": "G24B m",
+    "play": [
+     "Gift of the Primordial Deeps"
+    ],
+    "do": "Plant with earth or water, or moon and fire with earth."
+   },
+   {
+    "growth": "G24B m",
+    "play": [
+     "Absorb Essence",
+     "Elemental Aegis"
+    ],
+    "do": "The slow innate hits one town. Stack Dahan in the defended land."
+   },
+   {
+    "growth": "G34T",
+    "play": [
+     "Gift of Flowing Power"
+    ],
+    "do": "Bank energy. Spread towards the land for the major."
+   },
+   {
+    "growth": "G24T M",
+    "play": [],
+    "do": "Forget the weakest minor and play the major."
+   }
+  ],
+  "then": "Reclaim next. Against England save four energy on turn 2 for a bigger major on turn 3."
+ },
+ {
+  "id": "vengeance-as-a-burning-plague-lose-a-little-hit-a-lot",
+  "spirit": "vengeance-as-a-burning-plague",
+  "name": "Lose a little, hit a lot",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Blighted lands take more damage and you want to be next to them. Stop only the ravages that would cascade.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "Strike Low with Sudden Fevers",
+     "Fiery Vengeance"
+    ],
+    "do": "Skip the worst ravage."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Fetid Breath Spreads Infection",
+     "Plaguebearers"
+    ],
+    "do": "Disease on the land that builds next."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Strike Low with Sudden Fevers",
+     "Fiery Vengeance"
+    ],
+    "do": "Fire and animal cards."
+   },
+   {
+    "growth": "G2TB",
+    "play": [],
+    "do": "Three plays. Both innates come from fire and animal."
+   }
+  ],
+  "then": "Fire from the bottom, animal from the top, and keep blight off lands with Dahan."
+ },
+ {
+  "id": "volcano-looming-high-build-the-peak-then-erupt",
+  "spirit": "volcano-looming-high",
+  "name": "Build the peak, then erupt",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Presence piles up on the mountain. The eruption is worth more the longer you wait, but do not wait past turn 4.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "Rain of Ash"
+    ],
+    "do": "Fear and a push out of the range you need."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Lava Flows",
+     "Exaltation of Molten Stone"
+    ],
+    "do": "Badlands next to the peak. Leave Bombardment in hand."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Pyroclastic Bombardment"
+    ],
+    "do": "With badlands in place this clears a land. Add a fire and earth minor."
+   },
+   {
+    "growth": "G1 M",
+    "play": [],
+    "do": "Take a major and forget Rain of Ash."
+   }
+  ],
+  "then": "Then growth 3 and 2 in turn. Collapse when the eruption empties two lands."
+ },
+ {
+  "id": "shifting-memory-of-ages-elements-in-the-bank",
+  "spirit": "shifting-memory-of-ages",
+  "name": "Elements in the bank",
+  "lean": "mixed",
+  "draft": "major",
+  "origin": "draft",
+  "idea": "Cheap early turns to store elements, then majors at full threshold.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Study the Invaders' Fears",
+     "Elemental Teachings"
+    ],
+    "do": "Fear and one stored element."
+   },
+   {
+    "growth": "G2B m",
+    "play": [
+     "Share Secrets of Survival",
+     "Boon of Ancient Memories"
+    ],
+    "do": "Keep Dahan alive; another card."
+   },
+   {
+    "growth": "G1",
+    "play": [
+     "Study the Invaders' Fears",
+     "Elemental Teachings"
+    ],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G4",
+    "play": [],
+    "do": "Nine energy. Next turn take a major and spend the stored elements on it."
+   }
+  ],
+  "then": "Defend with the Tactics innate until the majors arrive."
+ },
+ {
+  "id": "stones-unyielding-defiance-straight-top",
+  "spirit": "stones-unyielding-defiance",
+  "name": "Straight top",
+  "lean": "top",
+  "draft": "mixed",
+  "origin": "notes",
+  "idea": "The top track gives plays and minors as well as energy, so there is no reason to go down early.",
+  "turns": [
+   {
+    "growth": "G3T m",
+    "play": [
+     "Plows Shatter on Rocky Ground"
+    ],
+    "do": "Break a town. Plows is the card to forget once you take a major."
+   },
+   {
+    "growth": "G3T M",
+    "play": [
+     "Jagged Shards Push from the Earth"
+    ],
+    "do": "The track adds a minor too. Badlands where you will defend."
+   },
+   {
+    "growth": "G1T",
+    "play": [
+     "Stubborn Solidity",
+     "Jagged Shards Push from the Earth"
+    ],
+    "do": "Four earth holds a land by itself."
+   },
+   {
+    "growth": "G3T M",
+    "play": [],
+    "do": "Second major."
+   }
+  ],
+  "then": "Mostly reclaim growth afterwards. Take growth 3 only to reach a far land or for another major."
+ },
+ {
+  "id": "fractured-days-split-the-sky-time-first",
+  "spirit": "fractured-days-split-the-sky",
+  "name": "Time first",
+  "lean": "mixed",
+  "draft": "major",
+  "origin": "draft",
+  "idea": "Each presence you keep out of play is Time. Stop the worst land each turn and wait for the major.",
+  "turns": [
+   {
+    "growth": "G2T m",
+    "play": [
+     "Absolute Stasis"
+    ],
+    "do": "Freeze the land that would build a city."
+   },
+   {
+    "growth": "G2T m",
+    "play": [
+     "Pour Time Sideways"
+    ],
+    "do": "Skip two actions if you have three Time. Otherwise Blur the Arc of Years on a Dahan land."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "The Past Returns Again",
+     "Blur the Arc of Years"
+    ],
+    "do": "Two extra plays this turn."
+   },
+   {
+    "growth": "G1",
+    "play": [],
+    "do": "Reclaim and refill Time."
+   }
+  ],
+  "then": "Growth 2 twice, then 2 or 3 by need. Take a major once Slip the Flow of Time is on every turn."
+ },
+ {
+  "id": "starlight-seeks-its-form-pick-a-colour-early",
+  "spirit": "starlight-seeks-its-form",
+  "name": "Pick a colour early",
+  "lean": "mixed",
+  "draft": "mixed",
+  "origin": "draft",
+  "idea": "The first three cards decide which innate you open. Do not split over more than two elements.",
+  "turns": [
+   {
+    "growth": "G235T",
+    "play": [
+     "Peace of the Nighttime Sky",
+     "Boon of Reimagining"
+    ],
+    "do": "Skip one early ravage and take two cards."
+   },
+   {
+    "growth": "G235B",
+    "play": [
+     "Shape the Self Anew",
+     "Gather the Scattered Light of Stars"
+    ],
+    "do": "Another card and your moon cards back."
+   },
+   {
+    "growth": "G256B",
+    "play": [
+     "Boon of Reimagining"
+    ],
+    "do": "Open the innate that matches your new cards."
+   },
+   {
+    "growth": "G257T",
+    "play": [],
+    "do": "Reclaim everything."
+   }
+  ],
+  "then": "Forget the moon cards one by one. With energy to spare, go for a major."
+ },
+ {
+  "id": "grinning-trickster-stirs-up-trouble-empty-hand-every-turn",
+  "spirit": "grinning-trickster-stirs-up-trouble",
+  "name": "Empty hand every turn",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Strife makes Invaders hurt each other. Plays matter more than anything.",
+  "turns": [
+   {
+    "growth": "G24B",
+    "play": [
+     "Incite the Mob",
+     "Overenthusiastic Arson"
+    ],
+    "do": "Break one town and start a brawl."
+   },
+   {
+    "growth": "G23B m",
+    "play": [
+     "Impersonate Authority",
+     "Unexpected Tigers"
+    ],
+    "do": "Three plays. Free cards first."
+   },
+   {
+    "growth": "G13 m",
+    "play": [
+     "Incite the Mob",
+     "Impersonate Authority"
+    ],
+    "do": "Air, fire and sun minors."
+   },
+   {
+    "growth": "G24B",
+    "play": [],
+    "do": "Four plays and a pile of energy from growth."
+   }
+  ],
+  "then": "Keep strife on lands with cities."
+ },
+ {
+  "id": "lure-of-the-deep-wilderness-plan-a-element-then-energy",
+  "spirit": "lure-of-the-deep-wilderness",
+  "name": "Plan A: element, then energy",
+  "lean": "mixed",
+  "draft": "mixed",
+  "origin": "notes",
+  "idea": "Pull everything inland and break it there. Take the element growth about every second turn.",
+  "turns": [
+   {
+    "growth": "G2|2B m",
+    "play": [
+     "Gift of the Untamed Wild",
+     "Perils of the Deepest Island"
+    ],
+    "do": "Beasts and wilds where you want the crowd."
+   },
+   {
+    "growth": "G2|1T",
+    "play": [
+     "Softly Beckon Ever Inward",
+     "Swallowed by the Wilderness"
+    ],
+    "do": "Gather a full land, then eat it."
+   },
+   {
+    "growth": "G2|2T m",
+    "play": [],
+    "do": "Moon from the track. Play two minors."
+   },
+   {
+    "growth": "G1|2 m",
+    "play": [
+     "Perils of the Deepest Island",
+     "Gift of the Untamed Wild"
+    ],
+    "do": "Reclaim. Softly Beckon instead if you can pay."
+   },
+   {
+    "growth": "G2|1B",
+    "play": [],
+    "do": "Animal from the track and a full innate."
+   },
+   {
+    "growth": "G2|2B M",
+    "play": [],
+    "do": "Three plays and a major."
+   }
+  ],
+  "then": "Coast is out of reach, so leave it to Dahan or a friend."
+ },
+ {
+  "id": "lure-of-the-deep-wilderness-plan-b-energy-first",
+  "spirit": "lure-of-the-deep-wilderness",
+  "name": "Plan B: energy first",
+  "lean": "mixed",
+  "draft": "mixed",
+  "origin": "notes",
+  "idea": "Stops builds and ravages from turn 1, reaches the second level of Forsake Society on turn 2.",
+  "turns": [
+   {
+    "growth": "G2|2T m",
+    "play": [
+     "Softly Beckon Ever Inward"
+    ],
+    "do": "Pull the builders into one land."
+   },
+   {
+    "growth": "G2|2B m",
+    "play": [
+     "Perils of the Deepest Island",
+     "Gift of the Untamed Wild"
+    ],
+    "do": "Two plays."
+   },
+   {
+    "growth": "G2|1T",
+    "play": [
+     "Swallowed by the Wilderness"
+    ],
+    "do": "With a minor for moon or plant."
+   },
+   {
+    "growth": "G2|2T m",
+    "play": [],
+    "do": "Two minors, for plant or for moon and air."
+   },
+   {
+    "growth": "G1|1",
+    "play": [],
+    "do": "Reclaim with elements, or take a major here."
+   }
+  ],
+  "then": "Either open the third play, or stay on energy to the free reclaim. The second is usually better."
+ },
+ {
+  "id": "many-minds-move-as-one-beasts-everywhere",
+  "spirit": "many-minds-move-as-one",
+  "name": "Beasts everywhere",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Sacred sites count as beasts, so spreading in pairs is defence, fear and pushes at once.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "Ever-Multiplying Swarm",
+     "Boon of Swarming Bedevilment"
+    ],
+    "do": "Two real beasts early."
+   },
+   {
+    "growth": "G2TT",
+    "play": [
+     "Guide the Way on Feathered Wings",
+     "Pursue with Scratches, Pecks, and Stings"
+    ],
+    "do": "Guide moves beasts so that the innate hits."
+   },
+   {
+    "growth": "G2BB m",
+    "play": [
+     "A Dreadful Tide of Scurrying Flesh"
+    ],
+    "do": "Spend two energy for a card. Air and animal."
+   },
+   {
+    "growth": "G1 m",
+    "play": [],
+    "do": "Reclaim. Free cards that use beasts."
+   }
+  ],
+  "then": "Forget Swarm if you take a major. Decide between majors and minors around turn 5."
+ },
+ {
+  "id": "many-minds-move-as-one-major-version",
+  "spirit": "many-minds-move-as-one",
+  "name": "Major version",
+  "lean": "top",
+  "draft": "major",
+  "origin": "notes",
+  "idea": "For England, Scotland and Habsburg.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "Ever-Multiplying Swarm",
+     "Boon of Swarming Bedevilment"
+    ],
+    "do": "Same start."
+   },
+   {
+    "growth": "G2TT",
+    "play": [
+     "Guide the Way on Feathered Wings",
+     "Pursue with Scratches, Pecks, and Stings"
+    ],
+    "do": "Energy for the major."
+   },
+   {
+    "growth": "G1 M",
+    "play": [
+     "Boon of Swarming Bedevilment"
+    ],
+    "do": "First major. Forget Swarm."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "More plays, then a second major."
+   }
+  ]
+ },
+ {
+  "id": "shroud-of-silent-mist-hold-damage-over-turns",
+  "spirit": "shroud-of-silent-mist",
+  "name": "Hold damage over turns",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Invaders you wound stay wounded near you. Spread thin, touch many lands, let small damage finish them.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "Flowing and Silent Forms Dart By",
+     "Unnerving Pall"
+    ],
+    "do": "Fear, and one weaker ravage."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "The Fog Closes In"
+    ],
+    "do": "A second free card if you drafted one."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Flowing and Silent Forms Dart By",
+     "Unnerving Pall"
+    ],
+    "do": "Reclaim. Air and water only."
+   },
+   {
+    "growth": "G2TB",
+    "play": [],
+    "do": "Dissolving Vapors on the fullest land once you can pay."
+   }
+  ],
+  "then": "Moon from the bottom, water and air from the top. Never stand still."
+ },
+ {
+  "id": "downpour-drenches-the-world-water-water-water",
+  "spirit": "downpour-drenches-the-world",
+  "name": "Water, water, water",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "guide",
+  "link": "https://docs.google.com/document/d/1rggttmXAr8BgWWf9RfS7csKmz9eAWopH271oU6FLBu4",
+  "idea": "Each pair of water repeats a land power, so one cheap card does the work of three.",
+  "turns": [
+   {
+    "growth": "G2BB",
+    "play": [
+     "Dark Skies Loose a Stinging Rain"
+    ],
+    "do": "Repeat it. Scatter the explorers before they build."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Foundations Sink into Mud",
+     "Unbearable Deluge"
+    ],
+    "do": "Two plays. Foundations on your sacred site."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Dark Skies Loose a Stinging Rain",
+     "Foundations Sink into Mud"
+    ],
+    "do": "Back to full hand."
+   },
+   {
+    "growth": "G2BT",
+    "play": [],
+    "do": "Bottom if you hold an extra card, else top until you reclaim."
+   }
+  ],
+  "then": "Never play a card you will not repeat, except Gift of Abundance on a friend."
+ },
+ {
+  "id": "downpour-drenches-the-world-card-first",
+  "spirit": "downpour-drenches-the-world",
+  "name": "Card first",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "notes",
+  "idea": "Take the minor on turn 1 and the big rain on turn 2.",
+  "turns": [
+   {
+    "growth": "G3B m",
+    "play": [
+     "Foundations Sink into Mud"
+    ],
+    "do": "Or Gift of Abundance with a friend who can use it."
+   },
+   {
+    "growth": "G2BB",
+    "play": [
+     "Dark Skies Loose a Stinging Rain",
+     "Unbearable Deluge"
+    ],
+    "do": "Repeats on both."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Foundations Sink into Mud",
+     "Dark Skies Loose a Stinging Rain"
+    ],
+    "do": "Loop from here."
+   }
+  ]
+ },
+ {
+  "id": "finder-of-paths-unseen-top-and-one-early-major",
+  "spirit": "finder-of-paths-unseen",
+  "name": "Top, and one early major",
+  "lean": "top",
+  "draft": "major",
+  "origin": "notes",
+  "idea": "You move the board instead of fighting it. Get all Dahan together, never leave a crowd on the coast, take a major soon.",
+  "turns": [
+   {
+    "growth": "G3T m",
+    "play": [
+     "A Circuitous and Wending Journey"
+    ],
+    "do": "Presence in a land that will grow a city. Air and water minor."
+   },
+   {
+    "growth": "G2T",
+    "play": [
+     "Offer Passage Between Worlds",
+     "Traveler's Boon"
+    ],
+    "do": "Dahan into one land."
+   },
+   {
+    "growth": "G2B",
+    "play": [
+     "Ways of Shore and Heartland",
+     "Paths Tied by Nature"
+    ],
+    "do": "Reach every kind of land."
+   },
+   {
+    "growth": "G3T M",
+    "play": [],
+    "do": "Take a major and forget Journey."
+   }
+  ],
+  "then": "Top, top, bottom, then whatever pays for the major."
+ },
+ {
+  "id": "devouring-teeth-lurk-underfoot-bite-one-land-a-turn",
+  "spirit": "devouring-teeth-lurk-underfoot",
+  "name": "Bite one land a turn",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Big damage in the land you stand in. Move to where the ravage will be.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Ferocious Rampage",
+     "Mark Territory with Scars and Teeth"
+    ],
+    "do": "Clear one land, defend another."
+   },
+   {
+    "growth": "G2B m",
+    "play": [
+     "Herd Towards the Lurking Maw",
+     "Gift of Furious Might"
+    ],
+    "do": "Gather a town and bite it with the innate."
+   },
+   {
+    "growth": "G1T",
+    "play": [
+     "Ferocious Rampage",
+     "Herd Towards the Lurking Maw"
+    ],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G3B",
+    "play": [],
+    "do": "Fire and animal from the bottom make the innate kill cities."
+   }
+  ],
+  "then": "Alternate reclaim with growth 3."
+ },
+ {
+  "id": "eyes-watch-from-the-trees-defend-and-let-the-dahan-work",
+  "spirit": "eyes-watch-from-the-trees",
+  "name": "Defend and let the Dahan work",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Stand with the Dahan, defend everywhere, collect fear.",
+  "turns": [
+   {
+    "growth": "G2BB",
+    "play": [
+     "Whispered Guidance Through the Night",
+     "Mysterious Abductions"
+    ],
+    "do": "Gather Dahan where the ravage lands."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Boon of Watchful Guarding",
+     "Eerie Noises and Moving Trees"
+    ],
+    "do": "Third play. Moon and plant minors."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Whispered Guidance Through the Night",
+     "Mysterious Abductions"
+    ],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G2TT",
+    "play": [],
+    "do": "Income, then a steady cycle."
+   }
+  ],
+  "then": "Growth 3 until the innate reaches its third level."
+ },
+ {
+  "id": "fathomless-mud-of-the-swamp-mud-slows-every-build",
+  "spirit": "fathomless-mud-of-the-swamp",
+  "name": "Mud slows every build",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Mud lands never build past what they have. Cover the lands next on the build row.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "Foul Vapors and Fetid Muck",
+     "Open Shifting Waterways"
+    ],
+    "do": "Gather Dahan and push explorers."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Intractable Thickets and Thorns",
+     "Exaltation of Tangled Growth"
+    ],
+    "do": "Defend the crowd."
+   },
+   {
+    "growth": "G1T m",
+    "play": [
+     "Foul Vapors and Fetid Muck",
+     "Open Shifting Waterways"
+    ],
+    "do": "Reclaim. Water and earth for the big Mire."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Three plays from here."
+   }
+  ]
+ },
+ {
+  "id": "rising-heat-of-stone-and-sand-three-plays-by-turn-2",
+  "spirit": "rising-heat-of-stone-and-sand",
+  "name": "Three plays by turn 2",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Heat weakens Invaders around you, so small damage kills. Fire and earth on cheap cards.",
+  "turns": [
+   {
+    "growth": "G2BB",
+    "play": [
+     "Gift of Searing Heat",
+     "Stinging Sandstorm"
+    ],
+    "do": "One land cleared by the innate."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Sweltering Exhaustion",
+     "Call on Herders for Aid"
+    ],
+    "do": "Skip the worst ravage or build."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Gift of Searing Heat",
+     "Stinging Sandstorm"
+    ],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G2BT",
+    "play": [],
+    "do": "Four plays and earth from the top."
+   }
+  ]
+ },
+ {
+  "id": "sun-bright-whirlwind-blow-it-all-away",
+  "spirit": "sun-bright-whirlwind",
+  "name": "Blow it all away",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Four energy from growth pays for the first two turns. Push into lands where Dahan or friends finish the job.",
+  "turns": [
+   {
+    "growth": "G2B",
+    "play": [
+     "Tempest of Leaves and Branches",
+     "Scatter to the Winds"
+    ],
+    "do": "Hit the fullest land, scatter the next."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Gift of the Sunlit Air",
+     "Gift of Wind-Sped Steps"
+    ],
+    "do": "Three plays with the new card, one of them fast."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Tempest of Leaves and Branches",
+     "Gift of the Sunlit Air"
+    ],
+    "do": "Reclaim. Sun and air only."
+   },
+   {
+    "growth": "G2B",
+    "play": [],
+    "do": "Air from the bottom track, innate every turn."
+   }
+  ]
+ },
+ {
+  "id": "breath-of-darkness-down-your-spine-hunt-with-the-incarna",
+  "spirit": "breath-of-darkness-down-your-spine",
+  "name": "Hunt with the incarna",
+  "lean": "bottom",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Isolated Invaders vanish. Walk to a land with one piece, take it, move on.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Emerge from the Dread Night Wind",
+     "Swallowed by the Endless Dark"
+    ],
+    "do": "Take two pieces on turn 1."
+   },
+   {
+    "growth": "G2B m",
+    "play": [
+     "Terror of the Hunted",
+     "Reach from the Infinite Darkness"
+    ],
+    "do": "Third play. Moon and air."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Swallowed by the Endless Dark",
+     "Reach from the Infinite Darkness"
+    ],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G3T",
+    "play": [],
+    "do": "Moon innate each turn. Then empower."
+   }
+  ]
+ },
+ {
+  "id": "dances-up-earthquakes-spread-then-shake",
+  "spirit": "dances-up-earthquakes",
+  "name": "Spread, then shake",
+  "lean": "mixed",
+  "draft": "major",
+  "origin": "notes",
+  "idea": "Spread wide without sacred sites. Set the expensive cards aside early, so they land together. Draft at least one fire and one earth.",
+  "turns": [
+   {
+    "growth": "G3T m",
+    "play": [
+     "Rumblings Portend a Greater Quake",
+     "Inspire a Winding Dance"
+    ],
+    "do": "At the table, set the three-cost cards to arrive later."
+   },
+   {
+    "growth": "G3T m",
+    "play": [
+     "Radiating Tremors"
+    ],
+    "do": "Hit the land with the most quakes."
+   },
+   {
+    "growth": "G3B M",
+    "play": [
+     "Exaltation of Echoed Steps"
+    ],
+    "do": "Forget a used card for the major."
+   },
+   {
+    "growth": "G2 m",
+    "play": [],
+    "do": "Reclaim. The delayed cards land with the innate."
+   }
+  ],
+  "then": "The simulator plays cards at once and cannot set them aside, so it plays this spirit worse than you will."
+ },
+ {
+  "id": "ember-eyed-behemoth-stomp-towards-the-cities",
+  "spirit": "ember-eyed-behemoth",
+  "name": "Stomp towards the cities",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "The incarna is the weapon. Move it into the next land that ravages and smash there.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "Terrifying Rampage",
+     "Exaltation of Grasping Roots"
+    ],
+    "do": "Wilds behind you, Rampage in front."
+   },
+   {
+    "growth": "G3T m",
+    "play": [
+     "Surging Lahar",
+     "Blazing Intimidation"
+    ],
+    "do": "Growth pays three. Clear a town."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Terrifying Rampage",
+     "Exaltation of Grasping Roots"
+    ],
+    "do": "Fire first, then earth."
+   },
+   {
+    "growth": "G2BB",
+    "play": [],
+    "do": "Three plays and the innate every turn."
+   }
+  ]
+ },
+ {
+  "id": "hearth-vigil-strong-dahan-homes",
+  "spirit": "hearth-vigil",
+  "name": "Strong Dahan homes",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Your Dahan are the defence and the attack. Pick two homes and keep them full.",
+  "turns": [
+   {
+    "growth": "G3B",
+    "play": [
+     "Call to Vigilance",
+     "Coordinated Raid"
+    ],
+    "do": "Push the ravage away from the homes."
+   },
+   {
+    "growth": "G2T m",
+    "play": [
+     "Favors of Story and Season",
+     "Surrounded by the Dahan"
+    ],
+    "do": "Three Dahan together. Reclaim one card."
+   },
+   {
+    "growth": "G1T",
+    "play": [
+     "Call to Vigilance",
+     "Coordinated Raid"
+    ],
+    "do": "Sun from the top."
+   },
+   {
+    "growth": "G2B m",
+    "play": [],
+    "do": "Three plays, warn every turn."
+   }
+  ]
+ },
+ {
+  "id": "relentless-gaze-of-the-sun-stack-and-repeat",
+  "spirit": "relentless-gaze-of-the-sun",
+  "name": "Stack and repeat",
+  "lean": "top",
+  "draft": "mixed",
+  "origin": "draft",
+  "idea": "Three presence in one land lets you repeat a card for energy. Pick one land and burn it down.",
+  "turns": [
+   {
+    "growth": "G3TT",
+    "play": [
+     "Unbearable Gaze"
+    ],
+    "do": "Repeat it with what is left."
+   },
+   {
+    "growth": "G3TT",
+    "play": [
+     "Wither Bodies, Scar Stones"
+    ],
+    "do": "Badlands, then more of the same."
+   },
+   {
+    "growth": "G2BB M",
+    "play": [
+     "Focus the Sun's Rays"
+    ],
+    "do": "A cheap major repeats best."
+   },
+   {
+    "growth": "G1BB",
+    "play": [],
+    "do": "Two cards a turn from here."
+   }
+  ]
+ },
+ {
+  "id": "towering-roots-of-the-jungle-mixed-standard",
+  "spirit": "towering-roots-of-the-jungle",
+  "name": "Mixed standard",
+  "lean": "mixed",
+  "draft": "mixed",
+  "origin": "notes",
+  "idea": "Vitality keeps the blight off. Bottom first, one top for the money, then by need.",
+  "turns": [
+   {
+    "growth": "G3B m",
+    "play": [
+     "Blooming of the Rocks and Trees",
+     "Boon of Resilient Power"
+    ],
+    "do": "Any card with moon and plant works as the second."
+   },
+   {
+    "growth": "G3T m",
+    "play": [
+     "Entwine the Fates of All"
+    ],
+    "do": "Second innate, with whatever fits."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Radiant and Hallowed Grove"
+    ],
+    "do": "Or growth 1 if your hand is empty."
+   },
+   {
+    "growth": "G1B",
+    "play": [
+     "Blooming of the Rocks and Trees",
+     "Boon of Resilient Power"
+    ],
+    "do": "Third play."
+   },
+   {
+    "growth": "G3T m",
+    "play": [],
+    "do": "Then growth 1 or 3 on top."
+   }
+  ],
+  "then": "Move the incarna to the next land that ravages, every turn."
+ },
+ {
+  "id": "wandering-voice-keens-delirium-strife-by-foot",
+  "spirit": "wandering-voice-keens-delirium",
+  "name": "Strife by foot",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "Strife makes ravages miss. Walk the incarna through the crowded lands.",
+  "turns": [
+   {
+    "growth": "G2TB",
+    "play": [
+     "Twist Perceptions",
+     "Exhale Confusion and Delirium"
+    ],
+    "do": "Strife first, then the fear for it."
+   },
+   {
+    "growth": "G3B m",
+    "play": [
+     "Frightful Keening",
+     "Turmoil's Touch"
+    ],
+    "do": "Air and sun minors."
+   },
+   {
+    "growth": "G1",
+    "play": [
+     "Twist Perceptions",
+     "Exhale Confusion and Delirium"
+    ],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G2BT",
+    "play": [],
+    "do": "Three plays and Mind-Shattering Song."
+   }
+  ]
+ },
+ {
+  "id": "wounded-waters-bleeding-heal-first",
+  "spirit": "wounded-waters-bleeding",
+  "name": "Heal first",
+  "lean": "mixed",
+  "draft": "minor",
+  "origin": "draft",
+  "idea": "You start hurt and pay presence early. Choose water or animal by turn 3 and draft for that side.",
+  "turns": [
+   {
+    "growth": "G3T",
+    "play": [
+     "Blood Water and Bloodlust",
+     "Wrack with Pain and Grief"
+    ],
+    "do": "Three energy, beasts and disease on the coast."
+   },
+   {
+    "growth": "G2T m",
+    "play": [
+     "Draw to the Water's Edge"
+    ],
+    "do": "Pull towns together."
+   },
+   {
+    "growth": "G1 m",
+    "play": [
+     "Wrack with Pain and Grief"
+    ],
+    "do": "Reclaim."
+   },
+   {
+    "growth": "G3B",
+    "play": [],
+    "do": "Second play and a reclaim from the track."
+   }
+  ],
+  "then": "After turn 4 growth stops costing presence. Spread then."
+ }
+]

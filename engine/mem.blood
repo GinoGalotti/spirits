@@ -41,6 +41,27 @@ pub const C_NSETUP: i32 = 31
 pub const C_FEARDIV: i32 = 32
 pub const C_WORK: i32 = 36
 pub const C_LOGON: i32 = 37
+pub const C_PLAN: i32 = 38
+pub const C_SIM: i32 = 39
+pub const C_SAVE: i32 = 40
+pub const C_CAND: i32 = 41
+pub const C_ROLLS: i32 = 42
+pub const C_AHEAD: i32 = 43
+pub const C_WIDTH: i32 = 44
+pub const C_SIMTHINK: i32 = 45
+pub const C_LANDVAL: i32 = 46
+pub const C_KNOWN: i32 = 47
+
+// ── plan block, one per player: how a spirit wants to develop, and its opening script ──
+pub const PLAN: i32 = 128
+pub const PL_LEAN: i32 = 0
+pub const PL_DRAFT: i32 = 1
+pub const PL_NTURNS: i32 = 2
+pub const PL_TRACKS: i32 = 3
+pub const PL_FOLLOW: i32 = 4
+pub const PL_WISH: i32 = 5
+pub const PL_TURNS: i32 = 16
+pub const PT: i32 = 8
 
 // ── state globals ──
 pub const G_TURN: i32 = 0
@@ -85,6 +106,8 @@ pub const G_FEARCARDS: i32 = 42
 pub const G_RAVBLIGHT: i32 = 43
 pub const G_PUSHED: i32 = 44
 pub const G_ALWAYS: i32 = 45
+/// Set while a power moves as many pieces as it can, for the sake of what follows.
+pub const G_EAGER: i32 = 46
 pub const G_SIZE: i32 = 48
 
 // ── player block ──
@@ -112,6 +135,8 @@ pub const P_DRAIN: i32 = 25
 pub const P_LIMIT: i32 = 26
 pub const P_ONCE: i32 = 27
 pub const P_FAR: i32 = 28
+pub const P_PLACED: i32 = 29
+pub const P_GAINED: i32 = 30
 
 // ── land block ──
 pub const LANDS: i32 = 208
@@ -194,10 +219,24 @@ pub fn rule(m: [i32], r: i32) -> i32 { g(m, g(m, C_RULES) + r) }
 @inline
 pub fn weight(m: [i32], w: i32) -> i32 { g(m, g(m, C_WEIGHTS) + w) }
 
+/// Address of player `p`'s plan.
+@inline
+pub fn plan(m: [i32], p: i32) -> i32 { g(m, C_PLAN) + p * PLAN }
+
+/// Address of the script line for this turn, or -1 when the script has none.
+pub fn script(m: [i32], s: i32, p: i32) -> i32 {
+    // Imagined futures are played freely: the script only speaks for the turn at hand.
+    if g(m, C_SIM) != 0 { return -1 }
+    let t: i32 = g(m, s + G_TURN)
+    if t < 1 || t > g(m, plan(m, p) + PL_NTURNS) { return -1 }
+    plan(m, p) + PL_TURNS + (t - 1) * PT
+}
+
+pub fn copy_words(mut m: [i32], from: i32, to: i32, n: i32) { std.slice.copy_within(mut m, to.to_u64(), from.to_u64(), n.to_u64()) }
+
 /// Copies state `from` over state `to`, marking the copy as a lookahead.
 pub fn fork_state(mut m: [i32], from: i32, to: i32) {
-    let n: i32 = g(m, C_SIZE)
-    for i in 0..n { m[(to + i).to_u64()] = m[(from + i).to_u64()] }
+    copy_words(mut m, from, to, g(m, C_SIZE))
     put(mut m, to + G_REAL, 0)
 }
 
@@ -233,7 +272,7 @@ pub fn shuffle(mut m: [i32], at: i32, n: i32) {
 
 /// Appends one replay record. Only the real state logs, and only when a replay was asked for.
 pub fn note(mut m: [i32], s: i32, code: i32, a: i32, b: i32, c: i32) {
-    if g(m, s + G_REAL) == 1 && g(m, C_LOGON) == 1 {
+    if g(m, C_LOGON) == 1 && g(m, C_SIM) == 0 && g(m, s + G_REAL) == 1 {
         let n: i32 = g(m, C_LOGLEN)
         if n + 4 < g(m, C_LOGCAP) {
             let at: i32 = g(m, C_LOG) + n
@@ -248,7 +287,7 @@ pub fn note(mut m: [i32], s: i32, code: i32, a: i32, b: i32, c: i32) {
 
 /// Appends a full copy of the state to the replay log (record 99).
 pub fn snapshot(mut m: [i32], s: i32, tag: i32) {
-    if g(m, s + G_REAL) == 1 && g(m, C_LOGON) == 1 {
+    if g(m, C_LOGON) == 1 && g(m, C_SIM) == 0 && g(m, s + G_REAL) == 1 {
         let n: i32 = g(m, C_LOGLEN)
         let size: i32 = g(m, C_SIZE)
         if n + size + 4 < g(m, C_LOGCAP) {

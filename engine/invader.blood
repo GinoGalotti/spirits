@@ -315,13 +315,54 @@ pub fn land_value(m: [i32], s: i32, l: i32) -> i32 {
     v
 }
 
+/// Keeps each land's value for state `s` in slot `d`, so copies of `s` need only score what changed.
+pub fn remember(mut m: [i32], s: i32, d: i32) {
+    let at: i32 = g(m, C_LANDVAL) + d * g(m, C_LANDS)
+    for l in 0..g(m, C_LANDS) { put(mut m, at + l, land_value(m, s, l)) }
+}
+
+/// While many powers are weighed against one unchanged state, its land values are kept here.
+pub fn hold_known(mut m: [i32], k: i32, s: i32) {
+    put(mut m, C_KNOWN + k, s)
+    if s >= 0 { remember(mut m, s, 12 + k) }
+}
+
+/// True when nothing outside the land blocks that feeds `land_value` differs.
+priv fn same_table(m: [i32], s: i32, t: i32) -> bool {
+    if rule(m, R_FARHERDS) > 0 { return false }
+    let n: i32 = g(m, C_PLAYERS)
+    if g(m, s + G_BLIGHTED) != g(m, t + G_BLIGHTED) || (g(m, s + G_POOL) <= n) != (g(m, t + G_POOL) <= n) { return false }
+    if g(m, s + G_PHASE) != g(m, t + G_PHASE) || g(m, s + G_DMGMOD) != g(m, t + G_DMGMOD) { return false }
+    for k in G_RAV..G_EXP { if g(m, s + k) != g(m, t + k) { return false } }
+    for p in 0..n { if g(m, pa(s, p) + P_INCARNA) != g(m, pa(t, p) + P_INCARNA) { return false } }
+    true
+}
+
+/// `value(t)` for a copy `t` of the state remembered in slot `d`.
+pub fn value_near(m: [i32], t: i32, s: i32, d: i32) -> i32 {
+    if g(m, t + G_RESULT) != 0 || !same_table(m, s, t) { return value(m, t) }
+    let at: i32 = g(m, C_LANDVAL) + d * g(m, C_LANDS)
+    let v: i32 = 0
+    for l in 0..g(m, C_LANDS) {
+        let a: u64 = la(s, l).to_u64()
+        let b: u64 = la(t, l).to_u64()
+        v += if std.slice.eq(m[a..a + 48], m[b..b + 48]) { g(m, at + l) } else { land_value(m, t, l) }
+    }
+    worth(m, t, v)
+}
+
 /// Total value of a state. Wins and losses dominate everything else.
 pub fn value(m: [i32], s: i32) -> i32 {
+    let v: i32 = 0
+    if g(m, s + G_RESULT) == 0 { for l in 0..g(m, C_LANDS) { v += land_value(m, s, l) } }
+    worth(m, s, v)
+}
+
+priv fn worth(m: [i32], s: i32, lands: i32) -> i32 {
     let r: i32 = g(m, s + G_RESULT)
     if r == 1 { return 5000000 }
     if r == 2 { return -5000000 }
-    let v: i32 = g(m, s + G_BONUS) + g(m, s + G_FEARALL) * weight(m, W_FEAR)
-    for l in 0..g(m, C_LANDS) { v += land_value(m, s, l) }
+    let v: i32 = lands + g(m, s + G_BONUS) + g(m, s + G_FEARALL) * weight(m, W_FEAR)
     for p in 0..g(m, C_PLAYERS) {
         v += g(m, pa(s, p) + P_ENERGY) * weight(m, W_ENERGY)
         v -= g(m, pa(s, p) + P_LOST) * weight(m, W_LOST)
